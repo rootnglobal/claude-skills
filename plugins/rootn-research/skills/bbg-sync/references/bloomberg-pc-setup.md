@@ -50,7 +50,7 @@ blpapi는 localhost:8194로 터미널에 무인증 접속한다 (터미널 로�
 - **`TOT_ANALYST_REC` — Toyo Keizai 주의**: 4443 ANR 표시 목록에 Toyo Keizai 없음. 단 화면에
   'Entitled to 15 of 17' → 미열람 2개 소스에 포함됐을 여지 있어 **신뢰도 중**. ANR 해석 시 유의.
 - **수급 확정**: 외국인 보유 **가용** → `BS_PERCENT_OF_FOREIGN_OWNERSHIP`(BS140)·
-  `CURRENT_FOREIGN_OWNERSHIP`(DY186)를 Meta에 포함(실측 285A 68.47% / 4443 40.83%).
+  `CURRENT_FOREIGN_OWNERSHIP`(DY186)를 Meta에 포함(실측 285A·4443 모두 값 확인).
   **`SHORT_INT`(PR238)=일본 N.A.라 제외**. **信用残은 표준 필드 미확인 → TODO**(FLDS에서
   'margin trading'/'shintori' 재검색 필요).
 - `macro_map.csv` 섹터별 선행지표 티커 채우기 (공작기계 수주, 기계수주, SEMI billings, 방일객수, TANKAN 등).

@@ -1,6 +1,6 @@
 ---
 name: bbg-sync
-version: 261021c
+version: 261204
 description: "블룸버그 PC 인박스(C:\\Bloomberg_Inbox\\)의 Bloomberg 산출물(blpapi 덤프 xlsx·RES/BI PDF·모델 export)을 Drive 'Investment Research' 종목 폴더(Model/·리서치/·IR/)로 인제스트하는 스킬(덤프 생성은 bbg_dump.py). 트리거: 인박스 싱크, 블룸버그/BBG 싱크, Bloomberg_Inbox 정리, 블룸버그 덤프 올려줘. ir-research-pipeline의 BBG 점검 단계에서도 호출."
 ---
 
@@ -110,10 +110,10 @@ C:\Bloomberg_Inbox\
 a. BEst vs 会社計画(가이던스) 갭 + 과거 3년 보수성 계수. **가이던스는 CEst 계열**(Guidance 시트,
    BE250/252+값7). CEst 미제공 종목은 Guidance 빈 것이 정상.
    ★ **QC — 285A 벤더 데이터 레벨 신뢰 보류(덤프 실측 2026-07-24, 신뢰도 낮음)**: 갭이 매출만이 아니라
-   **체계적**임. 가이던스(CEST) SALES ¥1.75조·NETINCME_G ¥0.87조 vs BEst SALES 1FY ¥9.55조(2FY 12.40·3FY 14.31)·
-   NET_INCOME 1FY ¥5.26조 — 매출 5.5x·순익 ~6x. BEst는 **내부 정합**(연차 성장궤적 매끈, 함의주식수 ~573M 일정).
-   Kioxia 실제 매출규모(~¥1.7조)는 **가이던스와 부합** → BEst 레벨이 ~5.5–6x 부풀려진 것으로 보이고,
-   가이던스 OPER_INCME ¥1.30조(→OP마진 74%)도 비현실 → **285A(신규 상장)의 BEst·CEst 레벨 절대치는 그대로 쓰지 말 것**
+   **체계적**임. 가이던스(CEST) SALES·NETINCME_G 대비 BEst SALES 1FY(2FY·3FY도 같은 배수)·
+   NET_INCOME 1FY가 매출 5.5x·순익 ~6x. BEst는 **내부 정합**(연차 성장궤적 매끈, 함의주식수 일정).
+   회사 실제 매출 규모는 **가이던스와 부합** → BEst 레벨이 ~5.5–6x 부풀려진 것으로 보이고,
+   가이던스 OPER_INCME(함의 OP마진)도 비현실 → **285A(신규 상장)의 BEst·CEst 레벨 절대치는 그대로 쓰지 말 것**
    (스크립트 필드매핑은 정상 — 벤더 데이터 품질 이슈). 조치: 285A 레벨은 터미널 EEB/EE·회사 결산자료로 재확인,
    BEst는 방향성·리비전(상대)에만 사용. 다른 종목도 갭을 보수성 계수로 쓰기 전 EEB/EE 대조 후 사용.
 b. Revisions momentum (BEst EPS/Sales FY1·FY2 주간 시계열) — growth delta 입력값

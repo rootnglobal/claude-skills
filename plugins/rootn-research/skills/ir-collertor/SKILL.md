@@ -1,6 +1,6 @@
 ---
 name: ir-collertor
-version: 261127
+version: 261204
 description: "종목명·티커로 최근 2년 IR 자료(실적발표·사업보고서·10-K/10-Q·有報·결산설명회 등)를 공식 IR 페이지와 DART·SEC EDGAR·EDINET/TDnet·CNINFO에서 수집해 Drive 'Investment Research/[종목명]/IR'에 정리하는 스킬. 트리거: IR 자료 수집, 투자자료, 공시 자료, 어닝콜 자료, 실적발표 자료, 종목 IR."
 ---
 
@@ -139,7 +139,7 @@ PDF/PPT/Excel 다운로드 링크 수집
 
 ### 2-5. 공시 타임라인 — 일본 EDINET 대량보유 스캔
 
-일본 종목은 기본 수집에 **최근 3~4개월 대량보유 스캔**을 포함한다(EDINET API v2 `documents.json?date=YYYY-MM-DD&type=2`, 일 1콜 → 120콜 내외; 구독키는 공통 규칙 §9, 'RootN API Keys' key_name `EDINET_API_KEY`). 실측(2026-11, Yamaichi Electronics 6941): Effissimo 신규 8% 보유를 이 경로로만 발견.
+일본 종목은 기본 수집에 **최근 3~4개월 대량보유 스캔**을 포함한다(EDINET API v2 `documents.json?date=YYYY-MM-DD&type=2`, 일 1콜 → 120콜 내외; 구독키는 공통 규칙 §9, 'RootN API Keys' key_name `EDINET_API_KEY`). 실측(2026-11, A사): 액티비스트의 신규 대량보유를 이 경로로만 발견.
 - 대량보유보고서·変更報告書의 `secCode`는 **제출자** 기준이라 대상회사 코드로는 안 잡힌다 → `issuerEdinetCode == 대상회사 EDINET 코드`로 필터한다.
 - 보유목적·보유비율 추출: 문서 PDF를 `pdftotext -layout`(서식 고정 양식이라 -layout이 맞다) 후 `【保有目的】`, `上記提出者の株券等保有割合` 다음 줄을 읽는다.
 - 결과(제출일·제출자·보고서 종류·보유비율·보유목적)를 Step 5 보고에 표로 남긴다. 해당 기간에 0건이면 `없음(확인, 스캔 기간 명시)`.
