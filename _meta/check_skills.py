@@ -9,6 +9,7 @@ RootN 스킬 SSOT 검증기.
   2) 깨진 상대 참조 (references/, scripts/, assets/ 파일 존재 여부)
   3) 알려진 drift 마커 (구버전 문구)
   4) 스킬 간 파라미터 일치 (CC 주소, 핵심질문 개수, 수집 기간)
+  4-1) 강조어 과다 경고(△, 실패 아님)
   5) manifest 비교 → 재업로드 필요한 스킬 목록
 종료코드: 문제 있으면 1.
 """
@@ -28,6 +29,9 @@ REQUIRED_MARKERS = {
 }
 CC_ALLOWED = set()  # 자사 개인주소 하드코딩 금지 → _config/sender.txt 참조
 SELF_DOMAINS = ("rootnwm.com", "rootnglobal.com")
+# 강조어 과다(경고만): 신모델은 강압 문구에 과잉 반응. 기준 8회 = 2026-12-04 분포(28개 중앙값 2, 상위 5개 8~14)
+EMPHASIS_RE = re.compile(r"CRITICAL|MUST|ALWAYS|반드시|절대")
+EMPHASIS_WARN_AT = 8
 
 def frontmatter(txt):
     m = re.match(r"^---\n(.*?)\n---", txt, re.S)
@@ -63,6 +67,10 @@ def check(root, manifest_path=None):
             dom = cc.split("@")[1] if "@" in cc else ""
             if any(d in dom for d in SELF_DOMAINS):
                 warnings.append(f"[{s}] 자사 개인주소 하드코딩: {cc} — _config/sender.txt 참조로 이동")
+        # 4-1) 강조어 과다 — 안전·승인 규칙 문맥은 사람이 판단, 자동 수정 안 함
+        n_emph = len(EMPHASIS_RE.findall(txt))
+        if n_emph >= EMPHASIS_WARN_AT:
+            warnings.append(f"[{s}] 강조어(CRITICAL·MUST·ALWAYS·반드시·절대) {n_emph}회 — 안전·승인 규칙 외에는 조건·이유를 평이하게(CLAUDE.md 문구 변경 원칙)")
     # 5) manifest 비교
     if manifest_path:
         man = json.load(open(manifest_path))
