@@ -1,6 +1,6 @@
 ---
 name: investment-note
-version: 261106
+version: 261204
 description: "종목 Investment Note(Excel 1개): 1페이지 국문 요약 + 연간·분기 모델(과거 3년+향후 3년), 세그먼트 세분화·P×Q·손익분기·민감도 계산, 경쟁사·supply chain, 컨센 대비 FY1·FY2 Bear/Base/Bull 업/다운사이드. Drive·로컬·공시·컨센 자료 종합. 트리거: investment note, 투자 노트/메모, 종목 분석 노트, 리서치 노트, 재무모델+노트, back of napkin."
 ---
 
@@ -152,8 +152,9 @@ Drive에서 (1)(2)를 먼저 찾고, 있으면 그것을 컨센 기준으로 쓰
 - `present_files`로 **Excel 공유**(Word를 만든 경우 함께), 요약은 간결하게.
 - 불일치·한계(주식수 변동, 세그먼트 분기분할 추정, 저신뢰 항목 등) 투명하게 고지.
 - 분기 자동 업데이트가 유용하면 스케줄링 제안.
-- **Drive 업로드**: 모델 xlsx는 공통규칙 §9 방법 D(`drive_uploader.py`)로 `[종목]/Model/`에 올린다.
-  커넥터 `create_file` 인라인 한도는 공통규칙 §9(≲30KB) — 모델 xlsx(통상 80KB+)는 불가. 방법 D가 없는 환경(claude.ai 채팅 등)이면
+- **Drive 업로드**(우선순위: 파일 참조 > 방법 D > md 요지+carry-over, 상세는 공통규칙 §9): 커넥터 `create_file`이 파일 참조(`sha256:<hex>:<절대경로>`)를 받는 환경이면
+  모델 xlsx를 그대로 `[종목]/Model/`에 올리고 응답 fileSize = 로컬 바이트로 검증한다. 파일 참조를 못 쓰면 방법 D(`drive_uploader.py`).
+  인라인 base64만 되는 환경의 한도(≲30KB)로는 모델 xlsx(통상 80KB+)가 불가하므로, 파일 참조·방법 D 모두 없으면
   (a) 노트 요지 md를 `리서치/`에 textContent로 올려 3점 검증(fileSize = 로컬 바이트), (b) 프로젝트 문서에도 저장,
   (c) xlsx는 채팅 파일로 전달하고 "데스크톱 Cowork에서 방법 D 업로드 필요"로 carry-over flagging.
 
