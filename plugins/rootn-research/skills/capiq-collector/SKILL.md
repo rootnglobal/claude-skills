@@ -1,6 +1,6 @@
 ---
 name: capiq-collector
-version: 261127c
+version: 261204
 description: "S&P Capital IQ에서 Claude in Chrome으로 종목 자료를 수집하는 스킬: 어닝콜 transcript 최근 2년→IR/transcripts/, 셀사이드 리포트→리서치/, 컨센서스 상세 Excel→리서치/consensus/, Key Developments·comps(요청 시). CapIQ 로그인 필요. 트리거: CapIQ, Capital IQ, 캡아이큐, transcript 받아줘, CapIQ 컨센서스/셀사이드. 파이프라인·jp-research-collector에서도 호출."
 ---
 
@@ -22,6 +22,7 @@ description: "S&P Capital IQ에서 Claude in Chrome으로 종목 자료를 수�
    **자동 로그인 시도 금지**. 즉시 사용자에게 로그인 요청 후 중단. (fail-fast)
 3. 대상 종목의 Drive 폴더(`Investment Research/[영문명 (코드)]/`)가 없으면 생성한다
    (drive-folder-organizer 규칙 준수).
+4. **클라우드 세션이면 시작 시 다운로드 폴더 연결부터 요청** — CapIQ 다운로드는 PC 다운로드 폴더(Drive 연동)에 저장되지만 8분 내 Drive 검색에 안 잡힌 사례가 있어(2026-12, 동기화 지연 또는 다른 계정) 폴더 연결 없이는 다운로드 검증이 불가하다. `device_request_folder_access`(다운로드 폴더)는 auto mode 분류기가 1회 거부할 수 있다 → 사용자에게 채팅으로 허용 의사를 밝혀 달라고 요청한 뒤 1회 재요청한다. 연결이 안 되면 다운로드는 '검증 불가'로 보고하고 목록 인벤토리만 산출한다.
 
 ## 1. 수집 대상 — 기본 수집 세트(요청 없어도 전부 수집)
 
@@ -78,7 +79,7 @@ description: "S&P Capital IQ에서 Claude in Chrome으로 종목 자료를 수�
 
 ### 2-3. 셀사이드 리포트 (우선순위 2)
 1. Research 탭 → 대상 종목 필터, 기간 2년.
-2. entitlement 범위 내 브로커 PDF 다운로드. 파일명: `[YYYY-MM-DD]_리서치_[브로커]_[제목요약].pdf`
+2. entitlement 범위 내 브로커 PDF 다운로드. 목록은 `javascript_tool`로 `tr` 스크랩(날짜|브로커|mid|페이지), 원문은 `docviewer?mid=` 우상단 Download → 모달 DOWNLOAD 클릭(SPA라 fetch로 PDF 바이트가 안 나옴, 상세 `references/capiq-paths.md` §6). 파일명: `[YYYY-MM-DD]_리서치_[브로커]_[제목요약].pdf`
    는 비ASCII 우려 시 `[YYYY-MM-DD]_research_[broker].pdf`.
 3. entitlement 밖(잠김) 리포트는 제목·브로커·날짜만 목록으로 기록(수집 불가 사유 명시).
 

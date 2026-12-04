@@ -38,6 +38,7 @@
    - **직전 버전 정리(사용자 지시 2026-11-27)**: 새 버전(_v2, _v3 …)을 올리고 3점 검증(id·수정시각·용량, 내용·언어)을 마친 직후, 같은 산출물의 직전 버전은 휴지통으로 옮긴다(`trash_file`, 영구 삭제 아님). 미리 승인된 기본 동작이므로 따로 묻지 않는다. 정기 Drive 정리 때 남은 구버전을 지우는 절차도 그대로 둔다.
      - 범위: Claude가 만든 산출물의 버전 체인만(`capabilities.canTrash=true`). 다른 AI·사용자가 만든 파일, canTrash=false 파일, 발송 고정본(`_SENT_YYMMDD` 등 스킬이 보존을 정한 파일)은 건드리지 않고 남아 있다고 보고한다.
      - 새 버전 검증이 실패하면 구버전을 지우지 않는다. 지운 파일명 목록은 결과 보고에 한 줄로 남긴다.
+     - 구버전 `trash_file`이 권한 분류기에 거부되면 재시도하지 않고 파일명·링크를 보고한다(정기 Drive 정리 때 처리). 실측 2026-11-27: 5개 중 2개 거부.
 2. 링크 공유 전 방금 올린 파일의 id·수정시각·용량을 확인.
 3. 업로드 후 내용·언어를 재확인.
 > `drive_uploader.py`(방법 D)는 업로드 후 size·md5Checksum·수정시각을 자동 대조해 무손실을 확정한다.
@@ -65,12 +66,12 @@
 - 런타임에 Chrome download path 확인 (`request_cowork_directory`).
 - binary download는 same-origin `fetch → blob` (curl/wget 아님).
 - **Drive 업로드는 방법 D(`drive_uploader.py`, Drive API resumable+md5)를 최우선**으로 쓴다. Cowork에 연결된 폴더에 `drive_uploader.py`+`credentials.json`+`token.json` 이 있으면 브라우저 없이 무인 동작. 실행: `py|python3 drive_uploader.py --folder <ID> [--name-suffix _v2] <파일들>` (셋업: ir-collertor `scripts/SETUP_Drive_API_uploader.md`).
-  - 커넥터 `create_file`은 `base64Content`에 **파일 참조 `sha256:<hex>:<절대경로>`**를 넣으면 앱이 바이트를 직접 채운다(모델 전사 없음, 2026-11 실측: 115KB txt·131~479KB PDF 5건·0.37MB docx 용량 일치, txt는 내려받아 sha256 일치). 한도는 커넥터 1회 호출 4.2MB(파일 실효 약 3.1MB) — 6.3MB·11MB PDF는 거부됐다(2026-11-27 재실측: 3,104,532 B 성공 / 4,137,449 B 거부). 파일 참조 방식은 용량 일치로 검증 충분.
+  - 커넥터 `create_file`은 `base64Content`에 **파일 참조 `sha256:<hex>:<절대경로>`**를 넣으면 앱이 바이트를 직접 채운다(모델 전사 없음, 2026-11 실측: 115KB txt·131~479KB PDF 5건·0.37MB docx 용량 일치, txt는 내려받아 sha256 일치). 한도는 커넥터 1회 호출 4.2MB(파일 실효 약 3.1MB) — 6.3MB·11MB PDF는 거부됐다(2026-11-27 재실측: 3,104,532 B 성공 / 4,137,449 B 거부). 파일 참조 방식은 업로드 후 응답 fileSize = 로컬 바이트(`wc -c`)로 검증 충분. 방법 D가 없는 세션(클라우드·claude.ai)에서는 파일 참조가 1순위이고 xlsx·md도 같다(2026-11-30 실측: xlsx를 `contentMimeType`=xlsx MIME, `disableConversionToGoogleType=true`로 업로드, 응답 fileSize 일치).
     - **대용량 PDF 폴백(약 3.1MB 초과)**: ① qpdf 무손실 재압축 → ② 그래도 크면 `qpdf --pages`로 페이지 범위 분할(`_partNofM_pA-B.pdf`) → ③ 분할이 10조각 이상이거나 이미지 위주라 재압축 효과가 없으면(gs/pikepdf 20→15MB 실측) `pdftotext` 읽기 순서 모드(`-layout` 금지 — 다단 편집물이 뒤섞임) 페이지 마커 텍스트를 올리고 원본 URL 기재 + 수동 업로드 요청.
     - 클라우드 세션의 데스크톱 Drive 미러 경유(`device_request_folder_access` → `device_commit_files`)는 auto mode 분류기가 1회 거부할 수 있다 — 사용자가 채팅으로 허용 의사를 밝힌 뒤 재요청하면 승인된다(2026-11 실측, 20건·약 135MB 1회 호출 → 약 30초 후 Drive 반영 → `search_files`로 id 확보 → `copy_file`로 캐논 폴더). 대용량이 예상되면 시작 시 폴더 연결을 먼저 요청하고, 안 되면 보고에 미업로드 목록 + 선택지를 남긴다.
     - claude.ai 샌드박스에서 `/mnt/user-data/outputs` 아래 파일은 파일 참조가 거부된다("can't be sent by reference") — `/home/claude` 아래로 복사한 뒤 참조한다(2026-11 실측, docx 4건 용량 일치).
     - 업로드 직후 `read_file_content`가 빈 문자열을 줄 수 있다(docx 인덱싱 지연). 30초 뒤 1회 재확인하고, 그래도 비면 '본문 재확인'(§4-3)은 `download_file_content`로 받아 sha256 일치 + python-docx 문단 추출로 대체한다. 해시가 다르면 손상으로 보고 재업로드.
-  - 인라인 base64를 직접 타이핑하는 경우만 **≲30KB**(2026-10 실측: 45KB docx에서도 1글자 전사 오류). 약 3MB를 넘거나 파일 참조를 쓸 수 없으면 방법 D, 업로더가 없으면 연결된 로컬 Drive 동기화 폴더 경유 또는 사용자 수동 업로드로 돌리고 실패 항목으로 flag한다. `file_upload`(Chrome)는 Google Drive가 HTML `<input type=file>` 을 안 열어 **부적합**.
+  - 파일 참조 미지원(인라인 base64만) 환경에서만 아래 한도·방법 D 폴백을 적용한다. 인라인 base64를 직접 타이핑하는 경우만 **≲30KB**(2026-10 실측: 45KB docx에서도 1글자 전사 오류). 약 3MB를 넘거나 파일 참조를 쓸 수 없으면 방법 D, 업로더가 없으면 연결된 로컬 Drive 동기화 폴더 경유 또는 사용자 수동 업로드로 돌리고 실패 항목으로 flag한다. `file_upload`(Chrome)는 Google Drive가 HTML `<input type=file>` 을 안 열어 **부적합**.
   - 인라인 base64 업로드는 용량 일치만으로 검증되지 않는다(1글자 전사 오류도 용량 동일). 업로드 후 `download_file_content`로 받아 로컬 md5 비교 + docx/xlsx는 zip `testzip`. 같은 위치에서 오류가 반복되면 해당 zip 엔트리 압축방식을 바꿔(예: STORED) 새 파일명으로 재업로드하고, 손상본 정리는 사용자 확인 후.
 - 로그인 없는 JS 페이지 본문은 Chrome 스크린샷 대신 Crawl4AI로 markdown을 받는다(`crwl URL -o markdown`, GitHub Actions는 `_ops/fetch_markdown.py`). 로그인이 필요한 페이지만 Claude in Chrome. Crawl4AI가 없는 환경(claude.ai·모바일, 스마트 앱 컨트롤이 막는 업무 데스크톱)에서는 Chrome을 그대로 쓴다.
 - EDINET은 API v2 + `Investment Research/_config/edinet_api.txt` 구독키.

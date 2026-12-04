@@ -125,6 +125,8 @@
 - 목록 부재 ≠ 미발간: Daiwa Securities는 broker estimates에는 나오지만 리서치 목록에는 없었다(2026-11-27 Yamaichi 6941).
 - **다운로드 게이트(재확인)**: 행의 `pdf` 링크 클릭 = 다운로드 아님(Report Details 모달). 체크박스 선택도
   자동화(클릭·JS)로 등록 안 됨 → PDF 미생성. **자동 원문 다운로드 불가**, 사용자 수동 필요. Wright 등 Synopsis-only.
+- **docviewer 다운로드 경로(2026-12-02, 9147 클라우드 세션)**: 목록 `tr` 스크랩으로 `mid` 확보 → `docviewer?mid=<mid>` 열기 → 우상단 Download → 모달 DOWNLOAD 클릭 = PC 다운로드 폴더 저장. docviewer는 SPA라 `fetch`로 PDF 바이트가 안 나온다. 저장분이 8분 내 Drive 검색에 안 잡혔다 → 클라우드 세션은 폴더 연결(SKILL.md §0-4) 없이는 다운로드 검증 불가.
+- 9147 entitlement: 원문 O = Tokai Tokyo·Daiwa(short)·R&I·SADIF·Trucost·Quant IP / Not Entitled = JPM·Mizuho·MS·Nomura·SMBC·GS·CLSA.
 - **커버리지 실측**: Kioxia = 전통 증권사 equity 리서치 **없음**(Quant IP 월간 특허·Wright·S&P Ratings 신용·
   Third Bridge 전문가네트워크·Aequitas placement·Smart Insider만). Sansan = **실제 equity 리서치 있음**
   (Ichiyoshi Research/Hiroshi Naya 英日, Tokai Tokyo Intelligence Lab; 총 86건). → 목록 인벤토리 md로 대체 산출.
@@ -142,7 +144,7 @@
 - Chrome 기본 다운로드폴더 ≠ Drive 미러(§5). 실제 미러 `C:\Users\user\Desktop\Drive` 사용.
 - `copy_file`는 title 미지정 시 "Copy of" 접두사 → 반드시 title 지정(§5). 삭제 도구 없음(§7).
 - 프리즈 시 섹션 URL 재navigate.
-- `javascript_tool` 반환은 약 1,500자에서 잘린다. 반환값에 쿼리스트링 포함 URL(`location.href`·링크 href 등)이나 'n=' 같은 문자열이
+- `javascript_tool` 반환은 약 1,500자에서 잘린다. 반환값에 쿼리스트링 포함 URL(`location.href`·링크 href·`docviewer?mid=` 등)이나 'n=' 같은 문자열이
   들어가면 결과 전체가 `[BLOCKED: Cookie/query string data]`로 막힌다 → 짧은 필드의 JSON 배열로 나눠 반환하고 URL은 반환하지 않는다(2026-11-27 5857·5805).
 
 ## 9. 신규 수집 섹션 — route·방법 (3차 실측, Kioxia·Sansan)
