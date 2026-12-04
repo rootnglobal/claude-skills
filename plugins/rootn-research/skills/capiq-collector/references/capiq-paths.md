@@ -83,10 +83,10 @@
   - 단 **이 페이지의 `Export to Excel as Data`는 파일 미생성**(2회). + 렌더러 프리즈 잦고 find/read가
     "page still loading"으로 막힘(지속 폴링) → **JS가 유일하게 동작**.
   - **채택 방법 = JS 스크랩**: `document.body.innerText`(‘Target Price’ 이후 슬라이스) 또는 `table tr` 순회로
-    표를 긁어 컨테이너에서 xlsx 생성(신뢰도=화면 스크랩/반). 2차 실적: Sansan EPS FY27 0.45E/FY28 0.61E/FY29 0.79E,
-    TP mean 12.66·8명; Kioxia TP mean 716.52·16명·Outperform·LT growth 43.17% + Multiples(NTM/2027FY),
-    단 Kioxia EPS 표는 "No data matches your settings"로 미표시(통화/설정 이슈, 추후 설정 조정 필요).
-  - 회계기준 필터 기본값이 Japanese GAAP이라 IFRS 종목은 EPS 표가 'No data'(2026-11-27 ARE Holdings 5857). Kioxia(IFRS)도 같은 원인으로 추정. IFRS로 바꾸는 절차는 미확인.
+    표를 긁어 컨테이너에서 xlsx 생성(신뢰도=화면 스크랩/반). 2차 실적: A사 EPS FY27~FY29,
+    TP mean·추정 인원; B사 TP mean·추정 인원·레이팅·LT growth + Multiples(NTM/2027FY) 확보,
+    단 B사 EPS 표는 "No data matches your settings"로 미표시(통화/설정 이슈, 추후 설정 조정 필요).
+  - 회계기준 필터 기본값이 Japanese GAAP이라 IFRS 종목은 EPS 표가 'No data'(2026-11-27 ARE Holdings 5857). B사(IFRS)도 같은 원인으로 추정. IFRS로 바꾸는 절차는 미확인.
 - **통화 전환(수집 전 1회)**: Estimates 계열은 기본 USD로 열린다. detailedEstimates에서 옵션에 'Reported Currency'가 있는
   select(2026-11-27 6941은 id `section_1_control_22`, id는 바뀔 수 있어 옵션 텍스트로 찾는다)에 selectedIndex=0 + `change` 이벤트 →
   Apply 버튼(id `Apply_section_1_control_21`) click. 이후 consensusEstimates·estimateHighlights도 REPORTED CURRENCY 유지(세션 지속).
@@ -164,7 +164,7 @@
 - **Ownership Detailed 수집법(✓검증)**: `PublicOwnershipDetailed?ID=`. 데이터가 실제 `<table>`.
   프로즌(이름) 테이블 index 1 + 스크롤(지표) 테이블 index 4를 **row index로 조인**(헤더는 tables[3], 페이지당 25행; 2026-11-27 6941 재확인).
   지표 컬럼 순서: [0]shares [1]%O/S [2]MktValue($M) [3]Chg(shares) [4]Chg% [5]FilingDate ... [14]Country [15]Style [17]HolderType.
-  → 컨테이너서 xlsx. Sansan 실측: 창업자 Terada 32.5%·Ichigo(액티비스트) 11.6%·Wellington·Greenoaks(VC/PE)·Vanguard·Nomura·BlackRock.
+  → 컨테이너서 xlsx. A사 실측: 창업자·액티비스트·글로벌 운용사·VC/PE·패시브 보유자가 지분율과 함께 정상 수집됨.
 - **Estimate Highlights 수집법(✓검증, §4)**: innerText('Target Price' 이후 슬라이스) 스크랩 → forward FY+1~+3.
 - **consensusEstimates 수집법(✓6941)**: `table tr`에 행 라벨이 없다 → innerText의 라벨 순서(Per Share: EPS/DPS/BVPS/CFPS/Shares,
   Company: Revenue~ROA 18개)와 행 index로 조인. 통화는 §4 통화 전환 후 수집.
