@@ -1,6 +1,6 @@
 ---
 name: capiq-collector
-version: 261204b
+version: 261210
 description: "S&P Capital IQ에서 Claude in Chrome으로 종목 자료를 수집하는 스킬: 어닝콜 transcript 최근 2년→IR/transcripts/, 셀사이드 리포트→리서치/, 컨센서스 상세 Excel→리서치/consensus/, Key Developments·comps(요청 시). CapIQ 로그인 필요. 트리거: CapIQ, Capital IQ, 캡아이큐, transcript 받아줘, CapIQ 컨센서스/셀사이드. 파이프라인·jp-research-collector에서도 호출."
 ---
 
@@ -22,7 +22,7 @@ description: "S&P Capital IQ에서 Claude in Chrome으로 종목 자료를 수�
    **자동 로그인 시도 금지**. 즉시 사용자에게 로그인 요청 후 중단. (fail-fast)
 3. 대상 종목의 Drive 폴더(`Investment Research/[영문명 (코드)]/`)가 없으면 생성한다
    (drive-folder-organizer 규칙 준수).
-4. **클라우드 세션이면 시작 시 다운로드 폴더 연결부터 요청** — CapIQ 다운로드는 PC 다운로드 폴더(Drive 연동)에 저장되지만 8분 내 Drive 검색에 안 잡힌 사례가 있어(2026-12, 동기화 지연 또는 다른 계정) 폴더 연결 없이는 다운로드 검증이 불가하다. `device_request_folder_access`(다운로드 폴더)는 auto mode 분류기가 1회 거부할 수 있다 → 사용자에게 채팅으로 허용 의사를 밝혀 달라고 요청한 뒤 1회 재요청한다. 연결이 안 되면 다운로드는 '검증 불가'로 보고하고 목록 인벤토리만 산출한다.
+4. **클라우드 세션이면 시작 시 폴더 연결부터 요청** — CapIQ 다운로드는 PC 다운로드 폴더(Drive 연동)에 저장되지만 8분 내 Drive 검색에 안 잡힌 사례가 있어(2026-12, 동기화 지연 또는 다른 계정) 폴더 연결 없이는 다운로드 검증이 불가하다. 사용자 기본 방침이 '폴더 연결 항상 허용'이므로 묻지 않고 바로 `device_request_folder_access`로 다운로드 폴더와 `Desktop\Drive`(업로드 미러, `references/capiq-paths.md` §5) 두 곳을 요청한다. auto mode 분류기가 1회 거부할 수 있다 → 사용자에게 채팅으로 허용 의사를 밝혀 달라고 한 뒤 1회 재요청한다(사용자가 앱에서 직접 연결했으면 재요청하지 않는다). 연결이 안 되면 다운로드는 '검증 불가'로 보고하고 목록 인벤토리를 산출한다(셀사이드 본문은 docviewer `get_page_text` 텍스트로 보관할 수 있다, capiq-paths §6).
 
 ## 1. 수집 대상 — 기본 수집 세트(요청 없어도 전부 수집)
 
@@ -35,7 +35,7 @@ description: "S&P Capital IQ에서 Claude in Chrome으로 종목 자료를 수�
 | **Earnings call transcripts** (최근 2년, Q&A 포함) | Documents/Transcripts → Word/PDF 다운로드 | `IR/transcripts/` |
 | **셀사이드 리포트** (Aftermarket, entitlement 범위) | Research 탭 브로커 PDF. **미국·중국 우선** | `리서치/` |
 | **컨센서스 상세** (Detailed Estimates) | `Export to Excel as Data`(렌더러 안정 시 파일, **기간 2026 고정**) | `리서치/consensus/` |
-| **forward 컨센서스** (Estimate Highlights FY+1~+3 EPS·TP·Multiples) | `estimateHighlights?ID=` **JS innerText 스크랩** → xlsx | `리서치/consensus/` |
+| **forward 컨센서스** (FY+1~+3 매출·EBIT·순익·EPS·DPS·FCF 등 + TP) | `consensusEstimates?ID=` **JS 스크랩**(1차, 회계기준 무관) + `estimateHighlights?ID=` TP 블록 스크랩 → xlsx | `리서치/consensus/` |
 | **Ownership Detailed** (주주·기관·액티비스트·인사이더) | `PublicOwnershipDetailed?ID=` **JS `<table>` 스크랩**(이름/지표 index 조인) → xlsx | `리서치/ownership/` |
 | **Analyst Coverage** (커버 애널리스트·투자의견·TP 분포) | `analystCoverage?ID=` **JS `<table>` 스크랩** → xlsx | `리서치/consensus/` |
 | **Corporate Structure** (지분법·자회사·모자 관계) | `corporateStructure?Id=` **JS `<table>` 스크랩** → xlsx | `리서치/` |
@@ -53,6 +53,7 @@ description: "S&P Capital IQ에서 Claude in Chrome으로 종목 자료를 수�
 > **CapIQ Excel export 신뢰도 상이**: Detailed Estimates=파일 O, Estimate Highlights·Peer Comps=다운로드 X → **JS 스크랩 1차**.
 > **Financials**는 CreditStats Direct(iframe)라 자동 수집 실패 → 숫자는 Bloomberg BEst·EDINET로 대체.
 > **MI KEY 해석**: 상단 Search 자동화 불가 → Drive `_config/capiq_mikey_registry` 시트 캐시 사용(조회·append 방법 `references/capiq-mikey-registry.md`, §2-1).
+> **스크랩 결과 회수**: `javascript_tool` 반환은 약 1,500자에서 잘리므로 표는 페이지 안에서 TSV로 만들어 Blob + `a.download`로 PC 다운로드 폴더에 저장하고, 그 파일을 업로드 절차(capiq-paths §5)로 옮기는 것을 표준으로 한다(capiq-paths §9).
 > 신규 섹션 상세 route·방법은 references/capiq-paths.md §9 참조.
 
 역할 분담(스킬 세트 전체 기준): **숫자=Bloomberg BEst 1차(CapIQ는 검증/fallback)**,
@@ -79,9 +80,9 @@ description: "S&P Capital IQ에서 Claude in Chrome으로 종목 자료를 수�
 
 ### 2-3. 셀사이드 리포트 (우선순위 2)
 1. Research 탭 → 대상 종목 필터, 기간 2년.
-2. entitlement 범위 내 브로커 PDF 다운로드. 목록은 `javascript_tool`로 `tr` 스크랩(날짜|브로커|mid|페이지), 원문은 `docviewer?mid=` 우상단 Download → 모달 DOWNLOAD 클릭(SPA라 fetch로 PDF 바이트가 안 나옴, 상세 `references/capiq-paths.md` §6). 파일명: `[YYYY-MM-DD]_리서치_[브로커]_[제목요약].pdf`
+2. entitlement 범위 내 브로커 PDF 다운로드. 목록은 `javascript_tool`로 `tr` 스크랩(날짜|브로커|mid|페이지, mid는 헤드라인 링크에서), 원문은 문서마다 `docviewer?mid=` 열기 → 우상단 Download → 모달 DOWNLOAD 클릭을 JS 루프로 돌린다(SPA라 fetch로 PDF 바이트가 안 나옴, 절차 `references/capiq-paths.md` §6). 파일명: `[YYYY-MM-DD]_리서치_[브로커]_[제목요약].pdf`
    는 비ASCII 우려 시 `[YYYY-MM-DD]_research_[broker].pdf`.
-3. entitlement 밖(잠김) 리포트는 제목·브로커·날짜만 목록으로 기록(수집 불가 사유 명시).
+3. entitlement 밖(잠김) 리포트와 건별 구매 문서(제목 링크 class `singleDocPurchase`)는 클릭·구매하지 않고 제목·브로커·날짜·페이지만 목록으로 기록(수집 불가 사유 명시: '미확보(권한 밖)' / '미확보(건별 구매)').
 
 ### 2-4. 컨센서스 상세 (우선순위 3)
 1. Estimates 탭 → Consensus Detail / Estimates Revisions / Segment Estimates.

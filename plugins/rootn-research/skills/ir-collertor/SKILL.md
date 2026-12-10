@@ -1,6 +1,6 @@
 ---
 name: ir-collertor
-version: 261204
+version: 261210
 description: "종목명·티커로 최근 2년 IR 자료(실적발표·사업보고서·10-K/10-Q·有報·결산설명회 등)를 공식 IR 페이지와 DART·SEC EDGAR·EDINET/TDnet·CNINFO에서 수집해 Drive 'Investment Research/[종목명]/IR'에 정리하는 스킬. 트리거: IR 자료 수집, 투자자료, 공시 자료, 어닝콜 자료, 실적발표 자료, 종목 IR."
 ---
 
@@ -130,10 +130,13 @@ PDF/PPT/Excel 다운로드 링크 수집
 | 8 | ESG / Sustainability 데이터 | 별도 xlsx·CSV 있으면 수집 |
 
 **4번(데이터북)은 실적자료 목록과 다른 페이지에 있는 것이 정상이다.** 실적자료 PDF 목록에 없다고 "데이터북 없음"으로 넘어가지 말고 별도로 찾는다. (검증 사례: Recruit는 분기별 `Recruit_YYYYMMQx_financialdata_{en,ja}.xlsx`를 제공)
+- 과거분만 있고 최근분이 끊긴 경우는 끊긴 시점을 적는다. 예: jt.com `historical_data.xlsx`는 2022년판까지만 → `없음(확인, 2022 이후 미제공)`(검증 사례 2914, 2026-12).
+- 일본 종목에서 xlsx·csv가 0건이고 '業績・財務情報 > チャートジェネレーター'가 Euroland Interactive Analysis iframe이면, 그 HTML에 임베드된 재무 JSON으로 데이터북을 대체한다(절차 jp-research-collector §3-1 'Euroland 대체'). 체크리스트 표기: `없음(확인) → Euroland 대체 수집`.
 
 **경로 주의:**
 - 회사가 광고하는 `/ir/library/` 가 404이고 실제 인덱스가 `/ir/financials/` 등 다른 경로에 있는 경우가 흔하다. **404가 떠도 "라이브러리 없음"으로 포기하지 말고 실경로를 찾는다.** (sitemap, IR 톱페이지 글로벌 내비게이션, `site:{도메인} 決算/financial data` 검색으로 역추적)
 - **일본 종목은 EN 라이브러리와 JP 라이브러리가 서로 다른 자산을 가질 수 있다. 반드시 둘 다 확인한다.** 한쪽에만 있는 Excel·Transcript가 흔하다.
+- 일본 대형주의 有報·半期는 회사 IR의 `securities_report` 계열 인덱스 페이지에서 같은 출처 fetch로 일괄 수집할 수 있다(검증 사례 2914, 2026-12: 4~5건 연속 성공).
 
 이 체크리스트 결과(수집 / 미확보 / 없음(확인))를 **Step 5 결과 보고 표에 그대로 반영**한다.
 
@@ -161,6 +164,11 @@ PDF/PPT/Excel 다운로드 링크 수집
    <!-- TODO(260710): collection-mechanics 참고문서(로컬 최신본에만 존재) 원문 미확보 — 공통 규칙 §9로 갈음. 원문 확보 시 references 폴더에 추가. -->
    - 주의: 이 방법은 WebFetch와 같은 제한이 적용될 수 있음
    - 직접 PDF 링크(예: 증권사 리포트 PDF)에 대해서만 시도
+   - 새 사이트에서는 첫 1건만 저장되고 나머지가 Chrome의 '여러 파일 다운로드' 차단에 막힐 수 있다(검증 사례 2026-12 tioj.or.jp: 4건 중 1건) → 아래 2-1로 넘어간다.
+
+2-1. **기기 VM `device_bash` curl** (데스크톱 기기 연결 세션)
+   - 같은 URL을 기기 VM에서 curl로 받는다. 클라우드 셸 allowlist에 막힌 일본 회사 IR PDF(eir-parts)·EDINET PDF도 이 경로로 받아졌다(2026-12, 2782).
+   - 받은 뒤 `head -c4`가 `%PDF`인지 확인한다(HTML 오류 페이지 걸러내기).
  
 3. **다운로드 불가 시 → 링크 수집**
    - 로그인 필요, CAPTCHA, 동적 페이지 등으로 다운로드 불가한 경우
