@@ -13,15 +13,17 @@ const fs = require('fs');
 const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, ShadingType,
   BorderStyle, AlignmentType, PageBreak, Footer, PageNumber, LevelFormat } = require('docx');
 
-const lang = process.argv[2];           // ja | en
+const lang = process.argv[2];           // ja | en | ko
 const out = process.argv[3];
+if (!['ja', 'en', 'ko'].includes(lang) || !out) throw new Error('usage: node gen_q_docx.js <ja|en|ko> <out.docx> [full|q|cs]');
 const D = JSON.parse(fs.readFileSync(__dirname + '/q_data.json', 'utf8'));
 const C = D.cover[lang];
+if (!C) throw new Error('q_data.json cover.' + lang + ' missing');
 const FONT = lang === 'ja' ? 'Yu Gothic' : (lang === 'ko' ? 'Malgun Gothic' : 'Arial');
 const MODE = process.argv[4] || 'full';  // ko: full | q (질문지만) | cs (콜시트만)
 if (!['full', 'q', 'cs'].includes(MODE)) throw new Error('mode must be full | q | cs');
 const CS_PATH = __dirname + '/callsheet.json';
-const CS = (lang === 'ko' && (MODE === 'cs' || (MODE === 'full' && fs.existsSync(CS_PATH)))) ? JSON.parse(fs.readFileSync(CS_PATH, 'utf8')) : null;
+const CS = (lang === 'ko' && fs.existsSync(CS_PATH) && (MODE === 'cs' || MODE === 'full')) ?JSON.parse(fs.readFileSync(CS_PATH, 'utf8')) : null;
 if (MODE === 'cs' && !CS) throw new Error('cs mode needs lang=ko and callsheet.json');
 const READ = lang === 'ko' && D.read_numbers_ja === true;
 // 국문본 번호 읽기(일본어 숫자의 한글 발음). 본문항 수와 무관하게 1~99 자동 생성.
