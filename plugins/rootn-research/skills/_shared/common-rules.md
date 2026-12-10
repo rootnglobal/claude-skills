@@ -39,6 +39,8 @@
      - 범위: Claude가 만든 산출물의 버전 체인만(`capabilities.canTrash=true`). 다른 AI·사용자가 만든 파일, canTrash=false 파일, 발송 고정본(`_SENT_YYMMDD` 등 스킬이 보존을 정한 파일)은 건드리지 않고 남아 있다고 보고한다.
      - 새 버전 검증이 실패하면 구버전을 지우지 않는다. 지운 파일명 목록은 결과 보고에 한 줄로 남긴다.
      - 구버전 `trash_file`이 권한 분류기에 거부되면 재시도하지 않고 파일명·링크를 보고한다(정기 Drive 정리 때 처리). 실측 2026-11-27: 5개 중 2개 거부.
+   - **외부 AI 파일과 버전명 충돌**: 같은 폴더에 다른 앱(ChatGPT 커넥터 등)이 같은 이름·버전(`_vN`)으로 만든 파일이 있으면 덮어쓰거나 휴지통으로 옮기지 않는다(canTrash=false인 경우가 많고, 사용자가 대조용으로 둔 것일 수 있다). 겹치지 않는 다음 번호를 쓰고 보고에 한 줄 남긴다. '직전 버전 정리'는 이 세션이 만든 파일에만 적용한다(2026-12).
+   - **다른 세션 작업 중 확인**: 새 버전 파일·메일 초안을 만들기 전에 같은 종목 폴더에서 최근 1시간 안에 수정된 파일이 있는지 `search_files`(modifiedTime > now−1h)로 확인한다. 있으면 다른 세션이 작업 중인 것으로 보고 그 산출물(초안·발송본)은 만들지 않고 보고에 남긴다(실측 2026-12: 질문지 송부 초안을 만들려던 시점에 다른 세션이 새 버전을 올리고 직전 버전을 휴지통으로 옮긴 상태였다 — 그대로 진행했으면 구버전 첨부 초안이 생길 뻔했다).
 2. 링크 공유 전 방금 올린 파일의 id·수정시각·용량을 확인.
 3. 업로드 후 내용·언어를 재확인.
 > `drive_uploader.py`(방법 D)는 업로드 후 size·md5Checksum·수정시각을 자동 대조해 무손실을 확정한다.
@@ -48,6 +50,7 @@
 - 신뢰도 태그: 별(공시·감사) / 반(실적콜·리포트 2차인용) / 세모(뉴스·추정 = "신뢰도 낮음").
 - 읽지 못한 자료는 파일명·위치·실패 사유와 함께 명시적으로 flagging.
 - 모든 수치·주장에 출처. 모르면 "확인 필요" — 지어내지 않는다.
+- 사용자가 대화 중 "드라이브에 추가된 자료 참고"라고 하면 종목 폴더(ancestors 기준)에서 createdTime > (대화 시작 시각)으로 검색해 새 파일을 열거하고, 하위 폴더(BB_Docs_* 등)까지 nextPageToken으로 끝까지 본다.
 
 ## 6. 수집 기간 기본값
 - IR·리서치·뉴스 수집은 **최근 2년** (사용자가 달리 지정하지 않는 한).
@@ -69,12 +72,18 @@
   - 커넥터 `create_file`은 `base64Content`에 **파일 참조 `sha256:<hex>:<절대경로>`**를 넣으면 앱이 바이트를 직접 채운다(모델 전사 없음, 2026-11 실측: 115KB txt·131~479KB PDF 5건·0.37MB docx 용량 일치, txt는 내려받아 sha256 일치). 한도는 커넥터 1회 호출 4.2MB(파일 실효 약 3.1MB) — 6.3MB·11MB PDF는 거부됐다(2026-11-27 재실측: 3,104,532 B 성공 / 4,137,449 B 거부). 파일 참조 방식은 업로드 후 응답 fileSize = 로컬 바이트(`wc -c`)로 검증 충분. 방법 D가 없는 세션(클라우드·claude.ai)에서는 파일 참조가 1순위이고 xlsx·md도 같다(2026-11-30 실측: xlsx를 `contentMimeType`=xlsx MIME, `disableConversionToGoogleType=true`로 업로드, 응답 fileSize 일치).
     - **대용량 PDF 폴백(약 3.1MB 초과)**: ① qpdf 무손실 재압축 → ② 그래도 크면 `qpdf --pages`로 페이지 범위 분할(`_partNofM_pA-B.pdf`) → ③ 분할이 10조각 이상이거나 이미지 위주라 재압축 효과가 없으면(gs/pikepdf 20→15MB 실측) `pdftotext` 읽기 순서 모드(`-layout` 금지 — 다단 편집물이 뒤섞임) 페이지 마커 텍스트를 올리고 원본 URL 기재 + 수동 업로드 요청.
     - 클라우드 세션의 데스크톱 Drive 미러 경유(`device_request_folder_access` → `device_commit_files`)는 auto mode 분류기가 1회 거부할 수 있다 — 사용자가 채팅으로 허용 의사를 밝힌 뒤 재요청하면 승인된다(2026-11 실측, 20건·약 135MB 1회 호출 → 약 30초 후 Drive 반영 → `search_files`로 id 확보 → `copy_file`로 캐논 폴더). 대용량이 예상되면 시작 시 폴더 연결을 먼저 요청하고, 안 되면 보고에 미업로드 목록 + 선택지를 남긴다.
+      폴더를 연결할 수 있는 세션이면 3.1MB 초과 PDF는 qpdf 폴백보다 이 미러 경로를 먼저 쓴다(2026-12 4901: 30건·187MB 1회 commit, 분류기 거부 없이 약 30초 내 반영, 전건 용량 일치. 이미지 위주 IR PDF는 qpdf 재압축 효과 0~7%).
+    - 미러(`Desktop\Drive`)에 `cp`한 파일은 수십 초 뒤 nlink=2(하드링크)가 되어 `device_stage_files`가 'file is hardlinked'로 거부한다 → 컨테이너로 가져올 파일(텍스트 변환본 등)은 미러가 아니라 다운로드 폴더에 python으로 새로 써서 스테이징한다(2026-12).
     - claude.ai 샌드박스에서 `/mnt/user-data/outputs` 아래 파일은 파일 참조가 거부된다("can't be sent by reference") — `/home/claude` 아래로 복사한 뒤 참조한다(2026-11 실측, docx 4건 용량 일치).
     - 업로드 직후 `read_file_content`가 빈 문자열을 줄 수 있다(docx 인덱싱 지연). 30초 뒤 1회 재확인하고, 그래도 비면 '본문 재확인'(§4-3)은 `download_file_content`로 받아 sha256 일치 + python-docx 문단 추출로 대체한다. 해시가 다르면 손상으로 보고 재업로드.
   - 파일 참조 미지원(인라인 base64만) 환경에서만 아래 한도·방법 D 폴백을 적용한다. 인라인 base64를 직접 타이핑하는 경우만 **≲30KB**(2026-10 실측: 45KB docx에서도 1글자 전사 오류). 약 3MB를 넘거나 파일 참조를 쓸 수 없으면 방법 D, 업로더가 없으면 연결된 로컬 Drive 동기화 폴더 경유 또는 사용자 수동 업로드로 돌리고 실패 항목으로 flag한다. `file_upload`(Chrome)는 Google Drive가 HTML `<input type=file>` 을 안 열어 **부적합**.
   - 인라인 base64 업로드는 용량 일치만으로 검증되지 않는다(1글자 전사 오류도 용량 동일). 업로드 후 `download_file_content`로 받아 로컬 md5 비교 + docx/xlsx는 zip `testzip`. 같은 위치에서 오류가 반복되면 해당 zip 엔트리 압축방식을 바꿔(예: STORED) 새 파일명으로 재업로드하고, 손상본 정리는 사용자 확인 후.
 - 로그인 없는 JS 페이지 본문은 Chrome 스크린샷 대신 Crawl4AI로 markdown을 받는다(`crwl URL -o markdown`, GitHub Actions는 `_ops/fetch_markdown.py`). 로그인이 필요한 페이지만 Claude in Chrome. Crawl4AI가 없는 환경(claude.ai·모바일, 스마트 앱 컨트롤이 막는 업무 데스크톱)에서는 Chrome을 그대로 쓴다.
 - EDINET은 API v2 + `Investment Research/_config/edinet_api.txt` 구독키.
+- 클라우드 셸 allowlist에 막힌 일본 회사 IR PDF(eir-parts)·EDINET PDF는 데스크톱 기기 연결 세션의 `device_bash` curl로 받아진다(2026-12). 받은 뒤 `head -c4` = `%PDF` 확인.
+- **Drive에 이미 있는 PDF 재활용(클라우드 세션)**: Drive 커넥터 `download_file_content`는 바이너리를 컨테이너 파일로 바로 저장한다(base64 아님, 2.7MB도 성공, 2026-12) → `pdftotext`/`pdftoppm` 파이프라인에 넣는다. 재수집보다 이 경로를 먼저 쓴다.
+  `pdftotext` 일본어 추출은 컨테이너 환경에 따라 다르다(language pack이 없으면 빈 출력) — 빈 출력이면 pypdf로 대체한다.
+- **有報가 이미지 PDF(텍스트층 없음)일 때 숫자 대조**: OCR 전에 regfis.com 보고서 페이지(`https://regfis.com/reports/{제출일}_{docID}_{EDINET코드}_...`)를 WebFetch하면 관련당사자·주요고객·계약부채 수치를 텍스트로 받을 수 있다(검증 사례 5599, 2026-12).
 
 ## 10. Self-review 위치
 - self-review 섹션은 마지막 워크플로우 스텝 바로 뒤에 둔다 (문서 말미 원칙 블록보다 앞).
