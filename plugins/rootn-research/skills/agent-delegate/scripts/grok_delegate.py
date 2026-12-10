@@ -24,9 +24,10 @@ import urllib.error
 import urllib.request
 
 API = "https://api.x.ai/v1/responses"
-# USD per 1M tokens (<200k context), docs.x.ai pricing checked 2026-11-24; used only when the
+# USD per 1M tokens (<200k context), docs.x.ai pricing checked 2026-12-07; used only when the
 # response has no cost_in_usd_ticks
-PRICE = {"grok-4.5": (2.00, 0.30, 6.00), "grok-4.3": (1.25, 0.20, 2.50)}
+PRICE = {"grok-4.7": (2.00, 0.50, 6.00), "grok-4.6": (2.00, 0.50, 6.00),
+         "grok-4.5": (2.00, 0.30, 6.00), "grok-4.3": (1.25, 0.20, 2.50)}
 TICKS_PER_USD = 1e10
 GUARD = ("[delegate rules] Use only the material in this prompt (attached files are inlined). "
          "Do not guess names or numbers; if something is not in the material, write 'not in material'.\n\n")

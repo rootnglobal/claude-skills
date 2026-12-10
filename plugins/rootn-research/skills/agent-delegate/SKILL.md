@@ -1,6 +1,6 @@
 ---
 name: agent-delegate
-version: 261125b
+version: 261210
 description: "데스크톱 Claude Code가 하위 작업을 Codex(독립 검증·리뷰, read-only)나 Grok xAI API(한도 소진 시 폴백·X 언급 확인)에 헤드리스로 맡기고 결과를 md 파일로 회수해 종합하는 절차. 트리거: Codex로 검증해줘, 교차 검증, 다른 에이전트에 맡겨, Grok으로 X 언급 확인, 한도 소진 폴백, 멀티에이전트 위임."
 ---
 
