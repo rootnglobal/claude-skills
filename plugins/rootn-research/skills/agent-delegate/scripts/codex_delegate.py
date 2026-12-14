@@ -49,6 +49,8 @@ def main():
     ap.add_argument("--out", required=True, help="output md path")
     ap.add_argument("--task", default="", help="task label for the md header")
     ap.add_argument("--model", default="")
+    ap.add_argument("--effort", default="", choices=["", "low", "medium", "high", "xhigh"],
+                    help="model_reasoning_effort (--ignore-user-config ignores ~/.codex/config.toml)")
     ap.add_argument("--schema", default="", help="JSON schema file for --output-schema")
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--no-guard", action="store_true", help="do not prepend the no-web/no-explore rule")
@@ -78,6 +80,8 @@ def main():
                "-c", "web_search=disabled", "--json", "-o", last]
         if a.model:
             cmd += ["-m", a.model]
+        if a.effort:
+            cmd += ["-c", "model_reasoning_effort=" + a.effort]
         if a.schema:
             cmd += ["--output-schema", os.path.abspath(a.schema)]
         cmd.append("-")

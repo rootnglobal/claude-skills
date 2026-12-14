@@ -1,6 +1,6 @@
 ---
 name: agent-delegate
-version: 261210
+version: 261214
 description: "데스크톱 Claude Code가 하위 작업을 Codex(독립 검증·리뷰, read-only)나 Grok xAI API(한도 소진 시 폴백·X 언급 확인)에 헤드리스로 맡기고 결과를 md 파일로 회수해 종합하는 절차. 트리거: Codex로 검증해줘, 교차 검증, 다른 에이전트에 맡겨, Grok으로 X 언급 확인, 한도 소진 폴백, 멀티에이전트 위임."
 ---
 
@@ -35,6 +35,7 @@ Gemini는 보류 상태라 위임 대상이 아니다.
 - **근거 직접 제공·웹 검색 금지**: 스크립트가 "주어진 자료만 사용, 없으면 'not in material'" 규칙을 앞에 붙인다(`--no-guard`로 끌 수 있으나 기본 유지). Codex 호출 토큰의 절반가량이 자체 웹 검색에서 나왔다(2026-11-24 측정).
 - **질문 묶기**: Codex는 호출마다 고정 입력 약 2.3~2.5만 토큰이 든다. 검증 질문은 한 프롬프트에 번호를 붙여 묶고 1회에 보낸다.
 - **출력 위치**: `<작업 폴더>/_delegate/<YYMMDD>_<task>_<agent>.md`. 파일 첫 줄에 에이전트·모델·소요시간·토큰/비용 주석이 붙는다.
+- **모델·추론 강도**: `--model gpt-6.2-sol --effort high`처럼 지정한다(스크립트가 `--ignore-user-config`로 실행해 `~/.codex/config.toml` 값이 적용되지 않는다).
 - **타임아웃**: Codex 기본 900초, Grok 120초. 실패(`status` ≠ ok)면 1회만 재시도하고, 다시 실패하면 건너뛰고 보고한다.
 - **작업당 호출 상한**: Codex 2회(재시도 포함), Grok 폴백 2회, Grok `x_search` 1회.
 
