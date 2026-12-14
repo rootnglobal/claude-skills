@@ -1,6 +1,6 @@
 ---
 name: company-primer
-version: 261106
+version: 261214
 description: "처음 보는 종목을 위한 initiation 스타일 회사 개요(Word, 국문): 무엇을 팔고 고객이 왜 돈을 내며 실적이 어떻게 움직이는지 쉽게 설명하고, 지역·제품·고객별 매출/이익 분해, 산업구조·밸류체인·moat·리스크, 셀사이드 bull/bear를 정리. 투자의견·목표가·IR 질문은 제외. 트리거: 회사 개요, 사업 소개, 뭐 하는 회사, 비즈니스 모델, primer, initiation, 세그먼트 분해, 산업분석."
 ---
 
@@ -25,7 +25,7 @@ description: "처음 보는 종목을 위한 initiation 스타일 회사 개요(
 ## 0. 기본 설정 (묻지 말고 기본값으로 적용)
 - **산출물: Word(.docx) 1개.** 서술형 글 + 표 다수이므로 docx가 맞다. 엑셀은 쓰지 않는다.
   작성 시 docx 스킬(`/mnt/skills/public/docx/SKILL.md`)을 읽고 그 컨벤션을 따른다(폰트 Malgun Gothic, 국문).
-- **저장 위치 2곳:** ① `/mnt/user-data/outputs/`(ASCII 파일명) → `present_files`,
+- **저장 위치 2곳:** ① 로컬 사본 — 호출한 지시문(예약 작업·상위 스킬)에 출력 경로가 있으면 그 경로에 둔다. 없으면 `/mnt/user-data/outputs/`(ASCII 파일명) → `present_files`. 클라우드 예약 세션처럼 이 경로·도구가 없는 환경이 있어서다.
   ② 구글 드라이브 `Investment Research/[종목명 (티커)]/리서치/`에 업로드.
   → 드라이브에 올리면 미리보기·Google Doc 열기가 되고, 뒤따르는 `investment-note`·
   `ir-question-prep`가 `read_file_content`로 그대로 집어갈 수 있다(§4 인계 구조).
@@ -99,8 +99,8 @@ description: "처음 보는 종목을 위한 initiation 스타일 회사 개요(
 
 ## 4. 산출 및 전달 (+ 다음 스킬 인계)
 - docx 스킬을 읽고 Word 1개로 작성한다(본문 구조 §3 + 템플릿). 표(Forces·밸류체인·세그먼트·Q×P×M·셀사이드·리스크)는 docx 표로.
-- 저장: `/mnt/user-data/outputs/`(예 `company_primer_<ticker>.docx`) → `present_files`, + 드라이브 종목 폴더 `리서치/` 업로드.
-- **드라이브 업로드 무결성**: base64 한도·md5·testzip 검증·재업로드 절차는 공통 규칙 §9를 따른다(용량 일치만으로 검증 불가).
+- 저장: §0 ①의 로컬 경로(예 `company_primer_<ticker>.docx`) + 드라이브 종목 폴더 `리서치/` 업로드.
+- **드라이브 업로드 검증**: 공통 규칙 §9를 따른다. 커넥터 `create_file`은 md5를 돌려주지 않으므로, 파일 참조(`sha256:<hex>:<경로>`)로 올렸으면 응답 fileSize와 로컬 바이트(`wc -c`) 일치로 검증한다. base64를 직접 옮겨 적은 경우에만 내려받아 md5·testzip을 대조한다(전사 오류는 용량이 같아도 생긴다).
 - **맨 끝에 "다음 스킬용 인계 메모"를 반드시 넣는다:**
   - *investment-note용 정량 단서*: **§7 세그먼트 breakdown 표 = 모델 시작점.** + Q×P×Margin driver, P×Q 분해 후보(단가·물량 힌트), capex/생산량 연동, 고마진·저마진, 가동률·mix 레버, 성장의 성격. 저신뢰 태그 유지.
   - *ir-question-prep용 텐션 포인트*: **§9 셀사이드 bull/bear 텐션 + §10 리스크의 조기경고지표** + 공개자료로 확인 안 된 가정 + 경영진만 답할 수 있는 미해결 질문 후보(거친 형태라도). JP/CN은 현지어 핵심 표현 병기.
