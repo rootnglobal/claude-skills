@@ -1,6 +1,6 @@
 ---
 name: company-primer
-version: 261217
+version: 261217b
 description: "처음 보는 종목을 위한 initiation 스타일 회사 개요(Word, 국문): 무엇을 팔고 고객이 왜 돈을 내며 실적이 어떻게 움직이는지 쉽게 설명하고, 지역·제품·고객별 매출/이익 분해, 산업구조·밸류체인·moat·리스크, 셀사이드 bull/bear를 정리. 투자의견·목표가·IR 질문은 제외. 트리거: 회사 개요, 사업 소개, 뭐 하는 회사, 비즈니스 모델, primer, initiation, 세그먼트 분해, 산업분석."
 ---
 
@@ -34,6 +34,8 @@ description: "처음 보는 종목을 위한 initiation 스타일 회사 개요(
 - **시간 제한이 있을 때:** 호출한 지시문에 시간 제한이 있으면 §3-7 세그먼트 분해와 §3-8 Q×P×Margin을 먼저 지키고, 줄이거나 뺀 장의 목록을 문서 머리말에 적는다.
 
 ## 1. 자료 수집 (research first — 출력 구조 채우기 전에 완료)
+
+- 종목 폴더에 research_memory 문서가 있으면 원본 자료보다 먼저 읽는다(`research-memory` 스킬 — 확인된 사실은 다시 조사하지 않고, 미해소 충돌·미해결 질문부터 본다).
 
 **파이프라인 위치:** 보통 IR·리서치 수집(`ir-collertor`/`jp-research-collector`/`news-collector`)
 **다음에/함께** 쓰이고, 뒤에 `investment-note`·`ir-question-prep`가 따라온다. 데이터룸을 최대한

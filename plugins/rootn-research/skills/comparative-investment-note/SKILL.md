@@ -1,6 +1,6 @@
 ---
 name: comparative-investment-note
-version: 261214
+version: 261217
 description: "여러 종목(피어·테마 바스켓)을 비교하는 Investment Note(Excel): '비교요약' 시트에 밸류에이션·실적·세그먼트·매크로 민감도를 표준화해 side-by-side로 세우고 종목별 모델 시트를 수식으로 연결. 자료 수집은 기존 수집·노트 스킬 재사용. 트리거: 여러 종목 비교 노트, 피어 비교 모델, A vs B vs C, 테마 바스켓, 상대가치 비교, comparative note."
 ---
 
@@ -85,6 +85,8 @@ RootN 리서처용. **2개 이상의 종목을 받아 하나의 Excel에서 비�
 ---
 
 ## Phase 1. 종목별 자료 수집 (research first - 종목마다 반복)
+
+- 종목 폴더에 research_memory 문서가 있으면 원본 자료보다 먼저 읽는다(`research-memory` 스킬 — 확인된 사실은 다시 조사하지 않고, 미해소 충돌·미해결 질문부터 본다).
 
 각 종목에 대해 **개별적으로** `ir-research-pipeline`의 Phase 1(수집)을 수행하거나,
 일본 종목이면 `jp-research-collector` + `ir-collertor`를 직접 부른다.
