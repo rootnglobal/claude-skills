@@ -7,7 +7,8 @@ Design (agent-delegate SKILL.md):
 - read-only sandbox, user config/rules ignored, web search disabled, session not persisted
 - evidence is given directly (prompt + attachments); one call per task with questions bundled
 - final message via -o, token usage from --json events
-stdout: one-line JSON summary. exit 0 ok / 1 error / 2 timeout / 3 usage limit
+- secret check (delegate_common.py): credential-like text in prompt/attachments -> not sent, exit 6
+stdout: one-line JSON summary. exit 0 ok / 1 error / 2 timeout / 3 usage limit / 6 secret detected
 Python 3.10, stdlib only.
 """
 import argparse
@@ -21,21 +22,14 @@ import sys
 import tempfile
 import time
 
+from delegate_common import find_secrets, inline_attachments, read_attachments, secret_summary
+
 GUARD = (
     "[delegate rules] Do not browse or search the web and do not explore files outside this folder. "
     "Do not run shell commands. Use only the material in this prompt (attached files are inlined below). "
     "If something cannot be verified from that material, write 'not in material'.\n\n"
 )
 LIMIT_RE = re.compile(r"usage limit|rate limit|quota|too many requests|\b429\b", re.I)
-
-
-def inline_attachments(paths):
-    parts = []
-    for p in paths:
-        with open(p, encoding="utf-8", errors="replace") as f:
-            parts.append("\n\n===== BEGIN FILE %s =====\n%s\n===== END FILE %s =====" % (
-                os.path.basename(p), f.read(), os.path.basename(p)))
-    return "".join(parts)
 
 
 def summary(**kw):
@@ -56,10 +50,6 @@ def main():
     ap.add_argument("--no-guard", action="store_true", help="do not prepend the no-web/no-explore rule")
     a = ap.parse_args()
 
-    exe = shutil.which("codex")
-    if not exe:
-        summary(agent="codex", status="error", reason="codex not on PATH")
-        return 1
     if a.prompt_file:
         with open(a.prompt_file, encoding="utf-8") as f:
             prompt = f.read()
@@ -68,10 +58,19 @@ def main():
     if not prompt.strip():
         summary(agent="codex", status="error", reason="empty prompt")
         return 1
+    files = read_attachments(a.attach)
+    hits = find_secrets([("prompt", prompt)] + files)
+    if hits:
+        summary(agent="codex", **secret_summary(hits))
+        return 6
+    exe = shutil.which("codex")
+    if not exe:
+        summary(agent="codex", status="error", reason="codex not on PATH")
+        return 1
 
     work = tempfile.mkdtemp(prefix="codex_delegate_")
     try:
-        prompt += inline_attachments(a.attach)
+        prompt += inline_attachments(files)
         if not a.no_guard:
             prompt = GUARD + prompt
         last = os.path.join(work, "_last_message.md")

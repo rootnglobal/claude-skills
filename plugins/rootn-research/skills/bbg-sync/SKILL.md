@@ -1,6 +1,6 @@
 ---
 name: bbg-sync
-version: 261204
+version: 261217
 description: "블룸버그 PC 인박스(C:\\Bloomberg_Inbox\\)의 Bloomberg 산출물(blpapi 덤프 xlsx·RES/BI PDF·모델 export)을 Drive 'Investment Research' 종목 폴더(Model/·리서치/·IR/)로 인제스트하는 스킬(덤프 생성은 bbg_dump.py). 트리거: 인박스 싱크, 블룸버그/BBG 싱크, Bloomberg_Inbox 정리, 블룸버그 덤프 올려줘. ir-research-pipeline의 BBG 점검 단계에서도 호출."
 ---
 
@@ -104,6 +104,7 @@ C:\Bloomberg_Inbox\
 - **B안 fallback**: blpapi 설치·접속 불가 시 기존 _Q/_A 템플릿에 BEst 시트를 추가한
   확장 템플릿(수동 refresh+저장)으로 전환. 이 경우에도 인제스트 경로는 동일.
 - Desktop API 데이터는 **사내 이용 범위만** (외부 공유·재배포 금지) — 산출물 공유 시 주의 문구.
+- **조건 검색·단말 화면 조작 (2026-12-17 방침)**: 조건 검색은 단말 화면 조작보다 blpapi BEQS 요청(저장된 EQS 스크린을 이름으로 실행)을 우선하고, 컨센·밸류에이션도 BDP/BDH로 되는 건 API로 받는다. 단말 화면 조작(공통 규칙 §1 수집 경로 3)은 API로 안 되는 화면(특정 RES/BI export 등)에만, BBG PC가 Claude 데스크톱 앱으로 연결돼 있을 때 단건·저빈도로 쓴다 — 단말 반복 조작은 라이선스 모니터링상 계정 flag 위험이 있다. `bbg_dump.py`에 BEQS 옵션(스크린 이름, private/global, 결과 → Bloomberg_Inbox xlsx)을 넣는 안은 검토 단계이고 아직 코드에 없다. 단말 화면 조작 가능 여부도 미테스트.
 
 ## 4. 일본 팩 (덤프에 포함되는 일본 특화 시트 — bbg_dump.py 담당)
 

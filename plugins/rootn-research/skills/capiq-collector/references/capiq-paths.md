@@ -42,6 +42,7 @@
 - 2026-11-27 실측(SWCC 5805): SCRIPTS Asia ENG-TRANSL WORD 6건은 gridcell ref+19 위치 규칙이 전 행 동일. 배치 클릭에서 1건(2026-06-12 Investor Day) 누락 → 단독 재클릭으로 확보.
 - 2026-11-27 실측(ARE Holdings 5857, 일본 중소형): 화면에 SCRIPTS Asia JPN/ENG만 보이고 S&P Global 버전은 숨김.
 - 2026-12 실측(2782, 일본 중소형): 행마다 'SCRIPTS Asia: JPN PDF/WORD/MP3' + 'SCRIPTS Asia: ENG-TRANSL PDF/WORD'만 보인다. `find`로 잡히는 같은 행의 WORD 2개 중 첫째 = JPN, 둘째 = ENG-TRANSL. 클릭 후 약 10초에 다운로드 완료(5건 모두 1회 성공).
+  - 3064(대형주, 2026-12)도 행마다 6버전 라벨이 있지만 보이는 링크는 이 두 개였고 순서 규칙도 같았다 → 대형주라도 실제로 보이는 링크로 버전을 고른다. 8건 배치 클릭 중 1건 누락 → 단독 재클릭으로 확보.
 - **'Transcript & Audio' 열이 빈 종목**(2026-12 실측, 일본 대형 소매 1사): 행은 보이지만 버전 링크(S&P Global / SCRIPTS Asia PDF·WORD·MP3)가 전부 숨김(`offsetParent` null)이고, JS click 후 10초 대기해도 파일이 생기지 않았다 → 이 열이 비어 있으면 entitlement 밖 또는 미제공으로 보고 1회만 시도한 뒤 '미확보(버전 링크 숨김)'로 기록하고 다음 항목으로 간다. 이 경우 이벤트 제목 링크(`docviewer?mid=`)는 transcript가 아니라 Investor Presentation 슬라이드다.
 - WORD 링크는 href 없는 JS 이벤트라 파일이 PC Chrome 다운로드 폴더로만 간다 → 다운로드 검증에 그 폴더 접근이 필요하다. 폴더 미연결 클라우드 세션이면 목록만 산출하고 다운로드는 보류·실패 항목으로 보고(5857, SWCC 6건).
 - 스페셜 콜 파일명 예: `<Company>_Shareholder or Analyst Call_<YYYY-MM-DD>_English.docx`.
@@ -66,7 +67,9 @@
 ## 4. Estimates — Detailed Estimates export(2026 한정) + Estimate Highlights(forward 해법)
 - URL /company/detailedEstimates?ID=<MI_KEY> (**ID 대문자**). 하위: Estimate Highlights/Consensus/Detailed/
   Recent Changes/Guidance/Surprise/Trends/Revisions.
-- **Export 동작 확정(2차, 렌더러 안정 시 성공)**: 우상단 `Export` 버튼 → `Export to Excel as Data`. 실패 사례: 4901(2026-12) 1회 클릭에 파일 미생성.
+- **Export 동작 확정(2차, 렌더러 안정 시 성공)**: 우상단 `Export` 버튼 → `Export to Excel as Data`. 실패 사례: 4901(2026-12) 1회 클릭에 파일 미생성, 6145(2026-12) leaf 텍스트 'Export' 클릭 후 'Export to Excel as Data' 항목 미검출(NO_ITEM), 3064(2026-12) 파일 대신 JS 경고창 "Please disable your pop-up blocker and try again"이 뜨고 탭이 멈춤(Return으로 닫음).
+  - 팝업 차단이 원인으로 보인다(4901 미생성도 같은 원인 추정) → 사용자 Chrome 설정에서 capitaliq.spglobal.com 팝업을 허용해 둔다. 자동화는 export를 1회만 시도하고, 실패하면 화면 덤프(§9 일괄 덤프)와 consensusEstimates 스크랩으로 넘어간다 — export는 보조, 덤프가 1차.
+  - 기본 Period Range는 종목·시점에 따라 다르다: 6145(2026-12)는 기본 화면이 FY+0~+2(2027~2029)까지 노출됐다. 아래 '2026 고정'은 export 파일 기준이다.
   다운로드 파일명 `SPGlobal_<CompanyName(일문 포함)>_DetailedEstimates_<DD-Mon-YYYY>.xlsx` (~19–31KB).
   ※ 파일명에 일본어 회사명 포함 → **업로드 시 ASCII로 개명** 필요.
 - 표 구성: Consensus Estimates(Mean/Median/High/Low/StdDev/#Est/Actual, 회계·통화) + Broker Estimates(브로커별).
@@ -133,17 +136,23 @@
 - 행 클릭·행의 `pdf` 링크 = Report Details 모달(다운로드 아님), 체크박스 선택도 자동화로 등록되지 않는다 → 원문은 아래 docviewer 경로로 받는다. Wright 등은 Synopsis-only.
 - **docviewer 원문 다운로드(표준, 기존 '자동 원문 다운로드 불가' 대체)**:
   1. URL은 SPA 해시 경로(`#docviewer?mid=`, 직접 이동하면 오류 페이지)가 아니라 `https://www.capitaliq.spglobal.com/apisv3/spg-webplatform-core/docviewer?mid=<mid>`다. 헤드라인 링크를 클릭해도 같은 URL(`&amrSearch=1`)이 새 탭으로 열린다.
-  2. 문서마다 `browser_batch` 한 묶음: navigate(docviewer URL) → 8초 대기 → `javascript_tool`로 보이는 버튼 중 innerText `/^(Download|다운로드)/` click → `[role=dialog]` 안 보이는 버튼 중 `/^DOWNLOAD/i` click → 6초 대기. 한 batch에 5~7건.
-  3. 모달 버튼은 렌더까지 2~10초 걸린다 → 고정 대기 대신 500ms 간격 폴링(최대 10초)으로 찾는다(2.5초 고정 대기는 4901에서는 됐고 2914에서는 실패했다). JS 대신 `read_page`/`find` ref 클릭도 된다.
-  4. Chrome 자동번역이 켜져 있으면 버튼 텍스트가 'DOWNLOAD  다운로드'처럼 병기된다 → 앞부분 정규식으로 맞춘다.
-  5. 저장 파일명(CIQ 자동): `<Broker>_<Title>_<DD_Mon_YYYY>.pdf`(일본어 제목 포함) → 업로드 시 ASCII로 개명.
+  2. 문서마다 `browser_batch` 한 묶음: 이동 → 8초 대기 → 아래 3의 클릭 스크립트. 한 batch에 5~7건(6145는 6건씩). 이동은 목록 스크랩 때 mid 배열을 localStorage에 저장해 두고, 문서마다 `javascript_tool`에서 `setTimeout(()=>location.href='.../docviewer?mid='+mid,100)`으로 한다 — URL을 JS 반환값에 넣지 않으므로 BLOCKED(§8)를 피한다.
+  3. 클릭 스크립트: 상단 버튼은 `[role=dialog]` 밖의 보이는 버튼 중 innerText `/^(Download|다운로드)/i` → click → 모달(`[role=dialog]`)에 파일 크기 텍스트(`/\d[\d.]*\s?[kM]/`)가 나타날 때까지 500ms 간격 폴링(최대 10초) → 1.5초 대기 → 모달 안 보이는 버튼 중 `/^(DOWNLOAD|다운로드)/i` click → 모달이 닫혔는지 폴링(최대 6초), 안 닫히면 1회 재클릭 → 5초 대기.
+     - 모달이 뜬 직후 바로 click하면 무시된다(JS는 성공 반환, 파일 미생성 — 6145 7건 연속). 버튼 렌더까지 2~10초 걸리는 것도 같은 이유로 고정 대기 대신 폴링한다(2.5초 고정 대기는 4901에서는 됐고 2914에서는 실패).
+     - 모달 버튼을 dialog 안으로 한정하지 않고 `/i`만 붙이면 상단 'Download' 버튼이 다시 잡혀 'ok'를 반환하지만 파일이 생기지 않는다(141A 1건, 모달 열린 채 남음).
+     - JS로 못 찾으면 `read_page`/`find` ref 클릭, 그래도 안 되면 좌표 클릭(1568x744 뷰포트 기준 모달 우하단 파란 버튼 EN (926,440) / KO (952,440), 141A 6건 성공 — 뷰포트가 다르면 쓰지 않는다).
+  4. UI 언어는 같은 세션에서도 문서마다 영어/한국어로 바뀐다(141A). EN = 상단 'Download' → 모달 'DOWNLOAD', KO = 둘 다 '다운로드'. Chrome 자동번역 상태에서는 'DOWNLOAD  다운로드' 병기 또는 '다운로드'만 표시된다 → 3의 앞부분 정규식이 모두 맞춘다.
+     - 성공 판정은 JS 반환값이 아니라 다운로드 폴더의 새 파일로만 한다: `device_bash`로 `find -newer <기준파일>`(또는 `-mmin -2`) + 파일 앞 5바이트 `%PDF-` 확인. 보통 약 5초 안에 저장된다.
+  5. 저장 파일명(CIQ 자동): `<Broker> Research Division_<제목 또는 社名 (코드)>_<DD_Mon_YYYY>.pdf`(141A, 일본어 제목 포함) → 업로드 시 ASCII로 개명.
   6. 저장분은 PC 다운로드 폴더에만 생긴다(9147: 8분 내 Drive 검색에 안 잡힘) → 클라우드 세션은 폴더 연결(SKILL.md §0-4) 없이는 다운로드 검증이 불가하다.
-  - 검증 사례(2026-12): 4901 21건 전량, 2914 6건 연속, 일본 대형 소매 1사 2건(ref 클릭) 성공.
+  - 검증 사례(2026-12): 4901 21건 전량, 2914 6건 연속, 일본 대형 소매 1사 2건(ref 클릭) 성공. 6145는 3의 대기·재클릭 절차로 바꾼 뒤 18건 전량 1회 성공.
   - 본문 텍스트만 필요하거나 폴더를 연결하지 못했으면 docviewer에서 `get_page_text`로 본문 전체를 추출해 텍스트로 보관한다(출처에 'docviewer 텍스트' 표기). `javascript_tool`로 iframe `contentDocument.innerText`도 읽히지만(약 1.1만 자) 반환이 1,500자에서 잘린다.
   - href가 필요하면 `window` 변수나 localStorage에 두고 페이지 안에서만 쓴다. JS 반환값에 href·쿼리스트링을 넣으면 BLOCKED(§8).
 - entitlement 기록:
   - 9147: 원문 O = Tokai Tokyo·Daiwa(short)·R&I·SADIF·Trucost·Quant IP / Not Entitled = JPM·Mizuho·MS·Nomura·SMBC·GS·CLSA.
   - 4901: 원문 O = Tokai Tokyo(16건)·Marusan(5건)·R&I·S&P Ratings·SADIF·Quant IP·Trucost / 레이팅만 = Daiwa·Okasan / Not Entitled = BofA·Citi·CLSA·JPM·Jefferies·Bernstein·GS·Nomura·Mizuho·MS·SMBC·UBS.
+  - 141A: 원문 O = Daiwa(EN·JA 월차/실적 노트)·Marusan(銘柄レポート) / BofA는 CapIQ 목록에 없음(다른 경로로 수집한 리포트는 있음).
+  - 6145: 목록 = Daiwa 15·Ichiyoshi 13·Tokai Tokyo 3건. Ichiyoshi Research Institute는 건별 구매(`singleDocPurchase`)인 경우가 많다 → 목록·페이지 수만 기록.
 - **커버리지 실측**: Kioxia = 전통 증권사 equity 리서치 **없음**(Quant IP 월간 특허·Wright·S&P Ratings 신용·
   Third Bridge 전문가네트워크·Aequitas placement·Smart Insider만). Sansan = **실제 equity 리서치 있음**
   (Ichiyoshi Research/Hiroshi Naya 英日, Tokai Tokyo Intelligence Lab; 총 86건). → 목록 인벤토리 md로 대체 산출.
@@ -177,17 +186,21 @@
   PublicOwnershipSummaryHistory/OwnershipSummary/OwnershipHistory · corporateStructure(Id) · analystCoverage(ID) ·
   products · competitors · incomeStatement(ID)=**CreditStats Direct** · corporateCompensation(Id) ·
   consensusEstimates(ID) · guidance(ID) · keyDevelopments (2026-11-27 Yamaichi 6941).
-- **★ CapIQ export 신뢰도(실측)**: Detailed Estimates=파일 O. **Estimate Highlights·Peer Comps="Export to Excel as Data"
+- **★ CapIQ export 신뢰도(실측)**: Detailed Estimates=파일 O(팝업 허용 시, 실패 사례 §4). **Estimate Highlights·Peer Comps="Export to Excel as Data"
   클릭해도 브라우저 다운로드 X**(서버 큐 추정). → 신규 섹션은 **JS 스크랩** 우선.
 - **Ownership Detailed 수집법(✓검증)**: `PublicOwnershipDetailed?ID=`. 데이터가 실제 `<table>`.
   프로즌(이름) 테이블 index 1 + 스크롤(지표) 테이블 index 4를 **row index로 조인**(헤더는 tables[3], 페이지당 25행; 2026-11-27 6941 재확인).
   지표 컬럼 순서: [0]shares [1]%O/S [2]MktValue($M) [3]Chg(shares) [4]Chg% [5]FilingDate ... [14]Country [15]Style [17]HolderType.
   → 컨테이너서 xlsx. A사 실측: 창업자·액티비스트·글로벌 운용사·VC/PE·패시브 보유자가 지분율과 함께 정상 수집됨.
+  - %O/S는 자사주를 뺀 발행주식 기준이라 대량보유보고서 비율보다 높게 나온다(자사주 비중이 큰 실측 A사에서 차이 확인, 2026-12) → 표기할 때 기준(CapIQ %O/S, 자사주 제외)을 적는다.
 - **Estimate Highlights 수집법(✓검증, §4)**: innerText('Target Price' 이후 슬라이스) 스크랩 → TP 블록(Japanese GAAP 종목은 EPS FY+1~+3도). forward 실적 1차는 아래 consensusEstimates.
 - **consensusEstimates 수집법(✓6941·4901, forward 1차 §4)**: `table tr`에 행 라벨이 없다 → innerText의 라벨 순서(Per Share: EPS/DPS/BVPS/CFPS/Shares,
   Company: Revenue~ROA 18개)와 행 index로 조인. 2026-12 2782는 tables[6] = 라벨(19행), tables[9] = 값(FY+0~+2·분기 포함)을 행 index로 조인해 정상 — 표 index는 바뀔 수 있어 라벨 행 수로 확인한다. 통화는 §4 통화 전환 후 수집.
+  - 기간은 사용자 저장값으로 열린다: 3064(2026-12)는 2027~2029로 열려 FY2026 연간 컨센 행이 빠졌다 → 수집 전에 기간 select를 먼저 바꾸거나, FY0는 estimateHighlights의 EPS-by-year 표(연도별 A/E)로 보완한다.
 - **표 데이터 회수 = Blob 다운로드(표준, 2026-12 4901)**: `javascript_tool` 반환이 약 1,500자에서 잘리므로 페이지 안에서 TSV/TXT를 만들어 `new Blob` + `a.download`로 PC 다운로드 폴더에 저장 → `device_bash`로 확인·ASCII 개명 → `~/mnt/Drive/_<ticker>_intake_<yymmdd>/`로 `cp` → 약 30초 후 `search_files` → `copy_file`(title 지정)(§5). 클라우드 세션은 다운로드 폴더 + `Desktop\Drive` 두 폴더를 연결하면 이 경로가 완결된다.
-- **Key Developments**: 4901(대형주, 2026-12)은 기본 조건에서 'There are no Key Developments' — 기간 필터 조정이 필요한지 미확인.
+- **섹션 일괄 덤프(표준, 2026-12 3064·6145)**: `browser_batch` 1회로 detailedEstimates·consensusEstimates·estimateHighlights·analystCoverage·PublicOwnershipDetailed·corporateStructure·keyDevelopments·guidance를 순회한다. 페이지마다 navigate → 10초 대기 → JS로 innerText('MI KEY' 이후) + 3행 이상 `<table>` 전부를 TSV로 묶어 Blob 1개(`<code>_capiq_<section>_raw_<yymmdd>.txt`)로 다운로드 폴더에 저장. 섹션별 조인은 페이지 안에서 하지 않고 원자료를 보존해 컨테이너에서 파싱한다(표 index 조인). 6145 8종 1~11KB, 3064 4종 전량 성공.
+- **Key Developments**: 4901(대형주, 2026-12)·3064(2026-12)는 기본 조건에서 'There are no Key Developments' — 기간 필터 조정이 필요한지 미확인.
+- **corporateStructure**: 3064(2026-12)는 표 헤더만 있고 데이터 없음. 일본 종목은 이 섹션과 Key Developments가 비는 경우가 많다 → 일괄 덤프로 존재만 확인하고 비면 '없음(확인)'으로 기록한다.
 - **analystCoverage(ID)**: 증권사별 Recommendation/TP 열이 'Not Entitled*'로 표시되면 그 증권사 원문은 권한 밖 →
   셀사이드 원문 확보 가능 여부를 먼저 이 표로 판단한다(2026-11-27 SWCC 5805).
 - **Peer Comps(✗)**: `peerAnalyticsMain?id=` — 데이터가 커스텀 그리드(비-`<table>`), export도 미다운로드 → 자동 수집 비신뢰(수동).

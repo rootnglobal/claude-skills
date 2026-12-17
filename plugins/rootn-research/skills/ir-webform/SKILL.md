@@ -1,6 +1,6 @@
 ---
 name: ir-webform
-version: 261204
+version: 261217
 description: "한·일·중·미 상장사 IR 문의 웹폼을 찾아 Claude in Chrome으로 IR 미팅 요청을 작성·제출하는 스킬(확인 화면 대조 후 기본 제출). 공개 IR 이메일이 없고 웹폼만 있으면 되묻지 말고 바로 실행. 트리거: 웹폼, 폼 작성, 문의 양식, 컨택 폼, contact form, IR 문의, 투자자 문의."
 ---
 
@@ -57,6 +57,8 @@ description: "한·일·중·미 상장사 IR 문의 웹폼을 찾아 Claude in 
 ### Step 1.5: 침묵기간(quiet period) 체크
 
 IR 캘린더(IR 일정·決算発表予定日·earnings date)에서 **다음 결산발표일**을 확인한다. 오늘이 **분기말 다음 날 ~ 발표일** 사이면 본문 말미(맺음말 앞)에 아래 '선택 문장'의 침묵기간 문장을 1개 넣는다(`MM/DD` = 발표일). 발표일을 못 찾으면 넣지 않고 보고에 "발표일 미확인" 1줄.
+- 회사 ディスクロージャーポリシー에 침묵기간(예: 발표일 전 2주)이 명시돼 있으면 그 기간도 확인한다. 오늘이 분기말 2주 이내라 제안 일정이 그 침묵기간에 걸릴 가능성이 크면 보고에 1줄 남긴다(본문 문장은 위 조건일 때만 넣는다). 사례: 5714는 발표일 전 2주가 침묵기간이라 '분기말 다음 날~발표일' 기준과 달랐다.
+- 사용자가 '○월 이후'처럼 일정을 지정했는데 그 달이 다음 분기 침묵기간(분기말 다음 날~결산발표일)에 걸리면, 본문은 사용자 지정대로 두고 보고에 "회사가 발표일 이후를 제안할 수 있음" 1줄을 남긴다(사례: 6145, 1월 이후 요청 vs 3Q 발표 2월 중순).
 
 ### Step 2: 폼 언어 및 필드 파악
 
@@ -87,7 +89,7 @@ IR 캘린더(IR 일정·決算発表予定日·earnings date)에서 **다음 결
 |--------|------|--------|--------|-------|
 | 이름/성명 | Name | お名前/氏名 | 姓名 | sender.txt `name_kr` (한국폼) / `name_en` (기타). 姓/名 분리 폼이면 `name_en`을 성(family)/명(given)으로 나눠 입력 |
 | 이메일 | Email | メールアドレス | 电子邮件 | sender.txt `email` |
-| 연락처/전화 | Phone/Tel | 電話番号 | 电话 | sender.txt `phone`. 해외 회사 폼은 국가코드 포함(+82 형식, 앞자리 0 제거). 단일 전화 필드가 '+'를 거부하거나(형식 오류·maxLength 13 등) 예시가 국내형(00-0000-0000)이면 국내형 하이픈(010-XXXX-XXXX)을 넣고 +82는 본문 서명에 쓴다(일본 3분할 필드도 같은 원칙, '일본 폼 특이사항') |
+| 연락처/전화 | Phone/Tel | 電話番号 | 电话 | 일본 폼에서 예시가 일본 국내형(예: `0312345678`, 숫자만)이면 휴대폰 국내형 11자리와 +82 국제형이 서버 검증에서 모두 '잘못된 값'으로 거부될 수 있고, 確認 전에는 판별이 안 된다 → 처음부터 sender.txt `phone_office`(회사 대표번호, 하이픈 없는 국내형 10자리 `02XXXXXXXX`)를 넣고 휴대폰 +82는 본문 서명에 둔다(사례 5714). `phone_office`가 없으면 자사 홈페이지 하단 대표번호를 쓰고 보고에 키 추가를 제안한다. 그 외 폼은 sender.txt `phone`. 해외 회사 폼은 국가코드 포함(+82 형식, 앞자리 0 제거). 단일 전화 필드가 '+'를 거부하거나(형식 오류·maxLength 13 등) 예시가 국내형(00-0000-0000)이면 국내형 하이픈(010-XXXX-XXXX)을 넣고 +82는 본문 서명에 쓴다(일본 3분할 필드도 같은 원칙, '일본 폼 특이사항') |
 | 회사명 | Company | 会社名 | 公司名称 | sender.txt `company` |
 | 부서 | Department | 部署名 | 部门 | `Research` (선택 필드면 채우고, 없으면 생략) |
 | 문의 유형 | Inquiry Type | お問い合わせ種別 | 询问类型 | IR/기관투자자 관련 옵션 선택 |
@@ -152,7 +154,7 @@ RootNGlobal Investors
 
 RootNGlobal Investorsの{sender.txt name_kr}（{sender.txt name_en}）と申します。
 
-弊社は10年以上のグローバル株式運用実績を持つ上場株式ロングオンリーの資産運用会社で、2～3年以上の長期保有を前提とした価値投資を志向しております（会社紹介: http://www.rootnglobal.com/eng/sub1_1.jsp）。最近、日本株ファンドを立ち上げ、日本企業への投資検討を進めております。この度、{会社名}様の主要事業の現状および中長期的な成長戦略についてより深く理解させていただきたく、IRミーティングのご機会をいただけないでしょうか。
+弊社は10年以上のグローバル株式運用実績を持つ上場株式ロングオンリーの資産運用会社で、2～3年以上の長期保有を前提とした価値投資を志向しております（会社紹介: http://www.rootnglobal.com/eng/sub1_1.jsp）。最近、日本株の運用商品を立ち上げ、日本企業への投資検討を進めております。この度、{会社名}様の主要事業の現状および中長期的な成長戦略についてより深く理解させていただきたく、IRミーティングのご機会をいただけないでしょうか。
 
 ミーティングはオンライン（60分程度）を希望しております。日程は貴社のご都合に合わせて柔軟に調整いたします。ご都合のよい候補日時をいくつかご提示いただけますと幸いです。オンラインでのご対応が難しい場合は、質問書をメールでお送りし、ご回答をいただく形でも差し支えございません。
 
@@ -163,7 +165,7 @@ RootNGlobal Investorsの{sender.txt name_kr}（{sender.txt name_en}）と申し�
 
 Dear IR Team at {Company Name},
 
-My name is {sender.txt name_en} from RootNGlobal Investors, a long-only equity asset manager with a global equity track record of over 10 years, investing for the long term with a typical holding period of 2-3 years or more (http://www.rootnglobal.com/eng/sub1_1.jsp). We recently launched a Japan equity fund and are reviewing Japanese companies.
+My name is {sender.txt name_en} from RootNGlobal Investors, a long-only equity asset manager with a global equity track record of over 10 years, investing for the long term with a typical holding period of 2-3 years or more (http://www.rootnglobal.com/eng/sub1_1.jsp). We recently launched a Japan equity investment product and are reviewing Japanese companies.
 
 We would like to request an IR meeting to gain deeper insight into {Company Name}'s key business operations and medium-to-long-term growth strategy. We would prefer an online call of about 60 minutes and are flexible on timing — please suggest a few available slots at your convenience. If a live meeting is difficult, we're also happy to send a questionnaire by email and receive written answers.
 
@@ -177,7 +179,7 @@ Best regards,
 ```
 {会社名} IRご担当者様
 
-RootNGlobal Investors（上場株式ロングオンリー運用、グローバル株式運用10年超、2～3年以上の長期保有）の{sender.txt name_en}と申します。日本株ファンドの立ち上げに伴い、貴社の事業と中長期戦略をより深く理解させていただきたく、オンライン（60分程度）でのIRミーティングをお願いできませんでしょうか。難しい場合は、質問書へのメールでのご回答でも差し支えございません。候補日時をご提示いただけますと幸いです。
+RootNGlobal Investors（上場株式ロングオンリー運用、グローバル株式運用10年超、2～3年以上の長期保有）の{sender.txt name_en}と申します。日本株の運用商品の立ち上げに伴い、貴社の事業と中長期戦略をより深く理解させていただきたく、オンライン（60分程度）でのIRミーティングをお願いできませんでしょうか。難しい場合は、質問書へのメールでのご回答でも差し支えございません。候補日時をご提示いただけますと幸いです。
 会社紹介: http://www.rootnglobal.com/eng/sub1_1.jsp
 ```
 
@@ -187,7 +189,7 @@ Dear IR Team at {Company Name},
 
 I am {sender.txt name_en} of RootNGlobal Investors, a long-only equity manager with a 10+ year global track record and 2-3+ year holding periods (http://www.rootnglobal.com/eng/sub1_1.jsp).
 
-As we launch a Japan equity fund, could we request a 60-minute online IR meeting? Written answers to our questions would also be fine.
+As we launch a Japan equity investment product, could we request a 60-minute online IR meeting? Written answers to our questions would also be fine.
 
 When replying, please also copy {sender.txt cc}.
 
@@ -275,12 +277,15 @@ Best regards,
 
 ## 주의사항
 
+- 초기 미팅 요청 웹폼에는 통역 관련 문장을 넣지 않는다 — 통역은 `ir-meeting-reply` 단계에서 그 스킬의 통역 블록으로 묻는다.
 - **제출은 기본 진행한다**(IR 미팅 요청 웹폼 한정, 공통 규칙 §2 예외). 확인 화면 대조 후 送信하며, 사용자가 "작성만"을 지시한 경우에만 제출하지 않는다.
 - **동의 체크박스**: 제출에 필수인 개인정보 처리 동의(プライバシーポリシー同意/개인정보 수집 동의)는 체크한다. 마케팅·뉴스레터 수신 동의는 체크하지 않는다. 체크 내역은 보고에 명시한다.
 - **쿠키/트래킹 동의 팝업은 가장 privacy-preserving 옵션(거부)을 선택**한 뒤 폼 작성을 진행한다.
 - **웹폼에는 CC 개념이 없다.** 회신은 입력한 발신 이메일로만 오므로, 본문 말미에 '선택 문장'의 CC 요청 문장(대상 언어별)을 넣고, 결과 보고에 1줄 명시한다.
 - 폼을 찾지 못하거나 로그인이 필요한 경우 사용자에게 알리고 대안(이메일 주소, 전화번호)을 제시한다.
 - **reCAPTCHA/CAPTCHA**: invisible이면 그대로 통과한다. 이미지·퍼즐 챌린지가 뜨면 풀지 않고 즉시 중단해 사용자 처리로 넘긴다(공통 규칙 §1).
+  - reCAPTCHA v2 체크박스('로봇이 아닙니다')도 Claude가 클릭하지 않는다. 필드를 모두 채운 뒤 탭을 열어 두고 체크박스·確認·送信을 사용자에게 넘긴다. 사용자가 모바일에 있으면 그 탭이 열린 데스크톱 브라우저에서 처리해야 한다고 보고에 적는다.
+  - 판별: `document.querySelector('.g-recaptcha')`의 `data-size`가 `invisible`이 아니고 iframe src에 `recaptcha/api2/anchor`가 있으면 v2 체크박스다(사례 5714).
 - 첨부파일 필드는 건드리지 않는다.
 - 여러 회사를 한꺼번에 요청한 경우 회사별로 Step 1~5를 순서대로 반복한다.
 
@@ -310,3 +315,5 @@ Best regards,
 | Trial Holdings (141A) | https://trial-holdings.inc/contact/ir/ | Next.js. 확인 `/contact/ir/confirm/` → 완료 `/contact/complete/`. JS setter 금지(렌더러 멈춤) → `form_input`. tel maxLength 13·예시 00-0000-0000 → 국내형 하이픈. 자동응답 메일 있음 |
 | Seria (2782) | https://seria-otoiawase-form.spiral-site.com/corp_ir | SPIRAL 폼, 入力→確認→完了, 필드 f01~f07 + 동의 체크. 회사 사이트는 WebFetch client_error → Chrome으로 진입. 자동응답 메일 있음 |
 | Japan Tobacco (2914) | https://www.jt.com/inquiries/media_investors/input.html | 영어 전용·본문 500자 → 영어 압축본. invisible reCAPTCHA, input → check.html → complete. 2026-11-24 Submit 후 check.html에서 페이지가 멈춰 완료 미확인(재제출하지 않음) |
+| DOWA Holdings (5714) | https://hd.dowa.co.jp/ja/contact/contact1/form.html (SPIRAL iframe → top-level https://dowa-dhd-kikaku.spiral-site.com/) | 필드 f01 氏名 / f02 フリガナ / f03 메일(+f03:reenter) / f04 문의내용 / f05 회사명 / f06 부서 / f07 직책 / f08 전화(예시 0312345678, 숫자만 — 휴대폰 국내형·+82 거부, 대표번호 10자리로 통과) / f09~f012 주소(선택). 동의 체크박스 없음. reCAPTCHA v2 체크박스 → 사용자 처리. 「IR全般に関するお問い合わせ」 링크가 일반 문의폼(contact1)으로 연결 |
+| NITTOKU (6145) | https://nittoku.co.jp/contact/ir-agreement/ → (同意する 링크) https://nittoku.co.jp/contact/ir/ | MW WP Form. 동의 페이지는 단순 링크라 /contact/ir/로 직접 진입 가능. 필드: company_name·company_ruby(会社名 입력 시 フリガナ 필수, 전각)·department·last/first_name·last/first_ruby(전각 カナ)·tel1~3·email·re_email·inquiry_body(제목 필드 없음 → 본문 첫 줄에 件名). 확인 /contact/ir-confirm/(hidden input에 원본값 — 자동번역 무관 대조) → 완료 /contact/ir-thanks/. Chrome 자동번역 상태의 동의 페이지에서 javascript_tool이 CDP 45초 타임아웃(렌더러 멈춤) 1회 → 새 탭+form_input으로 정상 |
