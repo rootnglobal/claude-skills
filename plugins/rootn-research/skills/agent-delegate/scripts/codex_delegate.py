@@ -42,7 +42,8 @@ def main():
     ap.add_argument("--attach", nargs="*", default=[], help="text files inlined into the prompt")
     ap.add_argument("--out", required=True, help="output md path")
     ap.add_argument("--task", default="", help="task label for the md header")
-    ap.add_argument("--model", default="")
+    ap.add_argument("--model", default="gpt-6.2-sol",
+                    help="pinned: the CLI bundled default moved to gpt-6.3-astra in 0.177.3")
     ap.add_argument("--effort", default="", choices=["", "low", "medium", "high", "xhigh"],
                     help="model_reasoning_effort (--ignore-user-config ignores ~/.codex/config.toml)")
     ap.add_argument("--schema", default="", help="JSON schema file for --output-schema")

@@ -1,6 +1,6 @@
 ---
 name: ir-meeting-transcript
-version: 261217
+version: 261217b
 description: "IR 미팅 녹취(Transync 앱에서 복사한 텍스트 붙여넣기 또는 txt/md 첨부)를 종목 Drive IR 폴더에 원문 그대로 저장하고, 질문지·서면 답변과 대조한 국문 미팅노트(Google Doc)를 만든다. 음성 인식 오류는 원문·IR 자료 기준으로 교정표에 남긴다. 트리거: 미팅 정리해줘, IR 미팅 기록 올려줘, 트랜싱크 정리, 방금 미팅 처리해줘."
 ---
 
@@ -127,11 +127,10 @@ description: "IR 미팅 녹취(Transync 앱에서 복사한 텍스트 붙여넣�
 - 파일명 `YYYYMMDD_IRmeeting_note_<EnglishName>_<code>`, 같은 `IR/` 폴더. markdown 파일을 `create_file`(파일 참조, `contentMimeType`=`text/markdown`, 변환 허용)으로 올려 Google Doc으로 변환한다.
 - 업로드 전 범위 표기 `~`를 모두 `–`(en dash)로 바꾼다. 한 줄에 `~`가 두 번 나오면(예: `60~70 → 80~90`) Google Doc 변환에서 그 사이가 취소선이 된다.
 - §4 3점 검증: id·수정시각·용량 확인 → `read_file_content`로 내용·언어(국문)·표 구조, 취소선·범위 숫자 깨짐이 없는지 재확인한다. 표 안 텍스트가 export에서 `\\&`·`\*\*`처럼 이중 이스케이프로 보이는 것은 문서 자체 문제가 아니므로 재업로드하지 않는다.
-- 데스크톱 Claude Code가 아닌 세션이면 노트 맨 위에 `> research_memory 반영 대기` 1줄을 넣는다(Step 6).
 
 ## Step 6. 후속
 
-- research_memory: 업무 데스크톱 Claude Code 세션이면 종목 research_memory 문서에 미팅 결과(핵심 요약·달라진 점·후속 확인)를 제자리 반영한다(§4 제자리 수정 폴백 순서). 그 외 세션은 Step 5의 '반영 대기' 표시로 끝낸다.
+- research_memory: 세션 종류와 관계없이 `research-memory` 스킬로 종목 research_memory 문서에 반영한다(없으면 생성). Google Docs 커넥터가 없는 세션은 쓸 줄을 작업 보고에 남긴다.
 - 채팅에서 처리한 경우 텔레그램 알림은 보내지 않는다(사용자가 채팅에서 바로 확인한다).
 - 후속 확인 항목으로 메일이 필요하면 `ir-meeting-reply` / `business-email-style`로 초안을 제안한다. 미답 ★ 문항이 있으면 그 서면 답변 요청 초안을 1순위로 제안한다. 발송은 하지 않는다.
 

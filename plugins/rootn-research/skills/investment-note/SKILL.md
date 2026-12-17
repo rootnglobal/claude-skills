@@ -1,6 +1,6 @@
 ---
 name: investment-note
-version: 261217
+version: 261217b
 description: "종목 Investment Note(Excel 1개): 1페이지 국문 요약 + 연간·분기 모델(과거 3년+향후 3년), 세그먼트 세분화·P×Q·손익분기·민감도 계산, 경쟁사·supply chain, 컨센 대비 FY1·FY2 Bear/Base/Bull 업/다운사이드. Drive·로컬·공시·컨센 자료 종합. 트리거: investment note, 투자 노트/메모, 종목 분석 노트, 리서치 노트, 재무모델+노트, back of napkin."
 ---
 
@@ -41,6 +41,8 @@ Drive에서 (1)(2)를 먼저 찾고, 있으면 그것을 컨센 기준으로 쓰
    실적·가이던스·수주·IR 발언까지 포함한다(§8-2).
 
 ## 1. 자료 수집 (research first — 출력 스킬 읽기 전에 완료)
+- 종목 폴더에 research_memory 문서가 있으면 원본 자료보다 먼저 읽는다(`research-memory` 스킬 — 확인된 사실은 다시 조사하지 않고, 미해소 충돌·미해결 질문부터 본다).
+
 1. 종목 식별: 종목명/티커 → 거래소·코드 확인(웹 검색 1회).
 2. 구글 드라이브 검색: `search_files`로 `fullText contains '종목명'` 또는 전용 폴더.
    - 증권사 리포트(최신순 우선: 가장 최근 + 가장 심층 deep-dive), 사업보고서/IR.
