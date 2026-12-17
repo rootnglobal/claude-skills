@@ -1,6 +1,6 @@
 ---
 name: ir-meeting-reply
-version: 261214
+version: 261217
 description: "IR 담당자의 미팅 일정 제안·확정·링크·통역·언어 문의 메일에 답장 초안(Gmail 임시보관함)을 만들고, 사용자가 '보내줘'라고 하면 발송한다. 회사명+일시를 주거나 회사 지정 없이 미회신 IR 메일을 훑어(스캔 모드) 스레드·수신자·요일·종료시각·통역·링크 문구를 채운다. 일본=일본어+영어, 한국=한국어, 영어 메일=영어. 트리거: IR 답장, IR 메일 답장 적어줘, ○○에 답장 12/8 9:30, 답장 안 쓴 IR 메일 다 써줘, 적은 대로 보내줘."
 ---
 
@@ -74,6 +74,7 @@ description: "IR 담당자의 미팅 일정 제안·확정·링크·통역·언�
 - 상대가 이미 정한 항목은 확인만 한다.
 - 조건을 길게 늘어놓거나 우리 방식을 강요하지 않는다.
 - AI 번역 도구는 언급하지 않는다.
+- 전달 내용이 달라지지 않고 무례하지 않은 범위에서 최대한 짧게 쓴다. 상대가 알 필요가 적거나 첨부·질문지에 이미 있는 정보는 뺀다. 저장 전에 문장마다 '빼도 상대가 받는 정보·인상이 달라지는가'를 보고, 달라지지 않으면 뺀다.
 
 ### ① 늦은 회신 사과
 
@@ -82,30 +83,12 @@ description: "IR 담당자의 미팅 일정 제안·확정·링크·통역·언�
 
 ### ③ 통역 블록 분기
 
+- 일본 기업 회신에서 통역 여부를 정할 때(상대가 통역·언어를 묻거나 일정 확정 단계) 기본은 통역 없이 진행하자는 제안이다. 질문은 사전 질문지·당일 모두 일본어로 하고, 상대가 고를 것은 '서툰 일본어로 진행해도 되는지 / 통역이 필요한지' 둘 중 하나다(사용자 결정 2026-12-15·16). 첫 요청 메일·웹폼에는 통역 문장을 넣지 않는다.
 - **상대가 통역을 언급하지 않음** → 아래 표준 블록을 그대로 쓴다.
 - **상대가 우리 방식을 안 뒤에도 통역을 요청함 / 통역 수배를 명시적으로 요청함** → 표준 블록 대신 1줄: `通訳は弊社にて手配いたします。` / `We will arrange an interpreter on our side.`
 - **상대가 일본어 진행을 희망하거나 "그 외 언어면 통역을 준비해 달라"고 일반 조건으로만 말함**(우리 방식을 아직 설명하지 않음) → 바로 통역을 수락하지 말고 아래 **재확인 블록**으로 다시 묻는다. 우리 방식이면 회사는 일본어만 쓰면 된다는 점을 알리고, 그래도 필요하면 우리가 섭외한다고 쓴다. 참석자 블록의 통역 줄은 `通訳者 1名（必要な場合、弊社手配）` / `One interpreter, if needed (arranged by us)`로 쓴다.
 
-재확인 블록(일본어):
-
-```
-通訳について、改めてご確認させていただけますでしょうか。
-当日は弊社より英語で質問いたしますが、以下の形式で進めますと、貴社では日本語のみでご対応いただけます。
-・追加質問も含め、全てのご質問を事前に日本語の質問票でお送りします。
-・ご回答は日本語でいただいて問題ございません。
-・必要に応じて、チャットにて日本語でもやり取りいたします。
-この形式でも通訳が必要な場合は、弊社にて手配いたしますので、お知らせいただけますと幸いです。
-```
-
-재확인 블록(영어):
-
-```
-Regarding the interpreter, may we kindly confirm once more? We will ask our questions in English, but with the following format, your side can respond entirely in Japanese:
-- We will send all questions, including follow-up questions, in advance as a written questionnaire in Japanese.
-- You are welcome to answer in Japanese.
-- If needed, we will also communicate in Japanese via the meeting chat.
-If an interpreter would still be needed in this format, please let us know and we will arrange one on our side.
-```
+재확인 블록: 아래 표준 블록의 첫 줄만 `通訳について、改めてご相談させていただけますでしょうか。` / `Regarding the interpreter, may we kindly check with you once more?`로 바꾸고(영어는 이 문장 뒤에 표준 블록 본문을 `We will send our questions…`로 잇는다) 나머지는 그대로 쓴다.
 - **상대가 통역 불필요라고 함** → 생략하거나 `通訳の件、承知いたしました。` 1줄.
 - **사용자가 통역을 확정함**(예: "통역 붙일 거야") → 그 지시를 따른다.
 - 통역이 이미 정해졌는지 헷갈리면 Gmail 스레드 → 'IR 미팅/콜 관리' 시트 '요청/진행사항' 탭(통역가 연락처·기타 진행현황 열, 시트 ID는 `_config/sheet_ids.txt`의 `ir_tracker`) → 사용자 질문 순으로 확인한다(ir-question-prep §8-1과 같은 순서).
@@ -114,30 +97,22 @@ If an interpreter would still be needed in this format, please let us know and w
 표준 블록(일본어):
 
 ```
-また、通訳の要否についてお伺いできればと存じます。
-差し支えなければ、以下の形式で通訳なしで進めることも可能です。
-・追加質問も含め、全てのご質問を事前に日本語の質問票でお送りします。
-・当日は英語で質問いたしますが、ご回答は日本語でいただいて問題ございません。
-・必要に応じて、チャットにて日本語でもやり取りいたします。
-
-他社様とも、この形式で効率よく進められた例がございます。もちろん、通訳がいた方がよろしい場合は弊社にて手配いたしますので、ご都合のよい方をお知らせいただけますと幸いです。
+通訳について、ご相談させていただけますでしょうか。
+質問は事前に日本語の質問票でお送りし、当日は質問票の番号をお伝えする形で進めます。追加の質問がある場合は、弊社より日本語で直接お伺いいたします。ご回答は日本語でいただければ問題ございません。他社様ともこの形で通訳なしで進めたことがございますが、通訳の時間がかからない分、かえって効率よく進められました。
+ただし、弊社の日本語は流暢ではございません。このようなつたない日本語でのやり取りでも差し支えないか、それとも通訳を介した方がよろしいか、ご意向をお知らせいただけますでしょうか。通訳が必要な場合は、弊社にて手配いたします。
 ```
 
 표준 블록(영어):
 
 ```
-We would also like to ask about the need for an interpreter. If convenient for you, we could proceed without one in the following format:
-- We will send all questions, including follow-up questions, in advance as a written questionnaire in Japanese.
-- We will ask questions in English, and you are welcome to answer in Japanese.
-- If needed, we will also communicate in Japanese via the meeting chat.
-
-In some of our meetings with other companies, this format has worked efficiently. Of course, if you would prefer to have an interpreter, we will gladly arrange one on our side. Please let us know whichever you prefer.
+Regarding the interpreter, we will send our questions in advance as a questionnaire in Japanese, and on the day we will refer to each question by its number. If we have follow-up questions, we will ask them directly in Japanese. You are welcome to answer in Japanese. We have held meetings with other companies in this format without an interpreter, and they went more efficiently, as no time was needed for interpretation.
+That said, our Japanese is not fluent. Could you let us know whether you are comfortable proceeding with our limited Japanese, or whether you would prefer that we bring an interpreter? If an interpreter is needed, we will arrange one on our side.
 ```
 
 쓰지 않는 표현(사용자 교정 이력):
 - "통역 없이 하고 싶다·선호한다"로 시작하는 문장
 - "다른 회사와도 이 방식으로 하고 있다"처럼 늘 그렇게 하는 듯한 표현. 쓸 수 있는 건 "효율적으로 진행한 사례가 있다"까지다.
-- "회사 방침상 필요하면"처럼 통역 선택에 조건을 다는 표현
+- "원활한 진행을 원하시면(smoother discussion / 円滑な進行)"처럼 답이 정해진 선택지 — 상대는 원활한 쪽을 고를 수밖에 없어 묻는 의미가 없다. 묻는 것은 '서툰 일본어로 괜찮은지 / 통역이 필요한지'다.
 - AI 실시간 번역 도구의 이름을 대거나 강조하는 표현
 - 숫자만 영어로 전달되면 충분하다는 표현(상대에게 영어 부담을 상기시킴)
 
@@ -170,11 +145,8 @@ We would prefer to hold the meeting in English, but Japanese also works for us.
 {대응자}
 
 【使用言語】
-日本語でのご対応で問題ございません。当日は弊社より英語で質問いたしますが、以下の形式で進めますと、貴社では日本語のみでご対応いただけます。
-・追加質問も含め、全てのご質問を事前に日本語の質問票でお送りします。
-・ご回答は日本語でいただいて問題ございません。
-・必要に応じて、チャットにて日本語でもやり取りいたします。
-この形式でも通訳が必要な場合は、弊社にて手配いたしますので、お知らせいただけますと幸いです。
+日本語でのご対応で問題ございません。質問は事前に日本語の質問票でお送りし、当日は質問票の番号をお伝えする形で進めます。追加の質問がある場合は、弊社より日本語で直接お伺いいたします。他社様ともこの形で通訳なしで進めたことがございますが、通訳の時間がかからない分、かえって効率よく進められました。
+ただし、弊社の日本語は流暢ではございません。このようなつたない日本語でのやり取りでも差し支えないか、それとも通訳を介した方がよろしいか、ご意向をお知らせいただけますでしょうか。通訳が必要な場合は、弊社にて手配いたします。
 
 形式はオンラインにて60分程度を想定しております。ご都合のよい候補日時をいくつかお知らせいただけますと幸いです。ミーティングのリンクは、弊社にてGoogle Meetをご用意できます。
 ```
@@ -187,11 +159,8 @@ We would prefer to hold the meeting in English, but Japanese also works for us.
 {attendees}
 
 [Language]
-Japanese is perfectly fine on your side. We will ask our questions in English, but with the following format, your side can respond entirely in Japanese:
-- We will send all questions, including follow-up questions, in advance as a written questionnaire in Japanese.
-- You are welcome to answer in Japanese.
-- If needed, we will also communicate in Japanese via the meeting chat.
-If an interpreter would still be needed in this format, please let us know and we will arrange one on our side.
+Japanese is perfectly fine on your side. We will send our questions in advance as a questionnaire in Japanese, and on the day we will refer to each question by its number. If we have follow-up questions, we will ask them directly in Japanese. We have held meetings with other companies in this format without an interpreter, and they went more efficiently, as no time was needed for interpretation.
+That said, our Japanese is not fluent. Could you let us know whether you are comfortable proceeding with our limited Japanese, or whether you would prefer that we bring an interpreter? If an interpreter is needed, we will arrange one on our side.
 
 We would like to hold the meeting online for about 60 minutes. Could you kindly share a few candidate dates and times that work for you? We can set up a Google Meet for the meeting link.
 ```
@@ -339,7 +308,9 @@ Best regards,
 - Gmail `reply` 도구는 첨부의 파일 참조(`sha256:<hex>:<경로>`)를 받지 않는다 → 첨부가 있는 답장은 `send_message`로 보낸다: `replyToMessageId` = 답장할 메시지 id(스레드 유지), `to`·`cc`는 주소를 명시한다. `replyThreadId`·`threadId`는 넣지 않는다(넣으면 파일 참조 첨부가 거부된다). 초안이 필요하면 `create_draft`(`replyToMessageId` + 파일 참조 첨부)로 만든다.
 - 발송 후 `get_message`로 첨부 파일명·수신자·스레드를 확인해 보고에 적는다.
 - 회사에 보내는 첨부 파일명에는 내부 버전 번호(`_v33` 등)를 넣지 않는다 → `[종목]_IR_Questions_{자사명}_{미팅일 YYYYMMDD}`로 바꿔 붙인다(Drive 원본 파일명은 그대로 둔다).
-- 질문지 송부 메일 기본 문안(일본 기업은 일본어 + 영어): 질문지를 보낸다(결론) → 문항이 많으니 ★ 표시 문항 위주로 답해 주면 충분하다 → 답변은 일본어로 괜찮고 당일은 질문지 번호 순으로 진행한다 → 감사 인사.
+- 질문지 송부 메일 기본 문안(일본 기업은 일본어 + 영어): 질문지를 보낸다(결론, 미팅 일시) → 진행 방식은 질문지 1쪽 참조 → 감사 인사.
+  - 질문지 1쪽에 이미 적힌 진행 방식(번호 순 진행·★ 우선·일본어 답변 등)은 본문에서 반복하지 않는다. 1쪽에 없는 경우에만 '★ 문항 위주로 답해 주면 충분하다 / 답변은 일본어로 괜찮고 당일은 번호 순으로 진행한다'를 1~2줄로 넣는다.
+  - 통역사가 누구인지, 통역 회사를 CC에 넣었다는 안내는 넣지 않는다(2026-12-16 사용자 교정).
 
 ## Step 5b. 질문지 기한 리마인더 예약(상대가 기한을 정했을 때)
 

@@ -9,6 +9,11 @@
 - CAPTCHA: invisible(reCAPTCHA v3 등 사용자 조작 없이 통과)은 그대로 진행한다. 이미지·퍼즐 등 챌린지가 뜨면 풀지 않고 즉시 중단해 사용자 처리로 넘긴다.
 - 같은 동작 3회 반복 금지. 우회를 "조금만 더" 시도하며 머무르지 않는다.
 - 실패분은 뭉뚱그리지 않고 개별 보고: 항목·소스·날짜·사유·링크. ("n건 실패" 금지)
+- **수집 경로 우선순위와 화면 조작 폴백 (수집 계열 공통, 2026-12-17)**: 자동 수집이 어려운 자료는 아래 순서를 검토한 뒤에 '수집 불가'로 판단한다. 3)은 필수 단계가 아니라 필요할 때만 쓴다.
+  1) API·커넥터·공시(DART·EDGAR·EDINET·TDnet 등)·blpapi → 2) Claude in Chrome — 웹 서비스 전부(CapIQ 웹·FnGuide 웹·스크리너·구독 사이트, 로그인된 세션) → 3) 화면 조작(컴퓨터 사용) — 데스크톱 앱만(단말 프로그램, 엑셀 애드인, 원격 접속 프로그램으로 들어가는 회사 전용 시스템) → 4) 사용자에게 요청(파일 첨부 등). 화면 조작은 브라우저 안을 클릭·입력하지 못하므로(보기 전용) 웹 서비스는 2)로만 한다.
+  - 3)은 2)까지 실패했거나 데스크톱 앱에만 있는 데이터일 때, 조건을 넣어 결과를 받는 검색·스크리닝·조회·허용 범위 export 단건에만 쓴다. 대량 수집, 인증 우회, 추가 과금, 주문 화면, 비밀번호 입력(로그인은 사용자가 직접)은 하지 않는다. 본인 유료 계정(ChatGPT·Grok·회사 Google 계정 등) 화면을 자동 조작하지 않는다는 기존 예외는 그대로다.
+  - 대상 PC가 Claude 데스크톱 앱으로 연결돼 있고 화면이 깨어 있을 때만 한다. 연결이 없으면 4)로 바로 가지 않고 실패 보고에 '화면 조작 가능'을 표시한 뒤 넘어간다. 스크린샷 기반이라 느리고 토큰이 많이 들므로 마지막 수단으로 몰아서 처리한다. 같은 방식으로 반복 실패하는 수집 항목은 재시도 대신 3) 전환 가능 여부를 검토한다.
+  - 수집 계열 실패 보고에는 '화면 조작 가능 여부(가능-앱명 / 불가 / 미테스트)'를 더하고, 다음 PC 연결 때 몰아 처리할 '화면 조작 대기' 목록을 남긴다. 서비스별 가능 여부는 아직 미테스트다 — 첫 실사용 결과는 `_config/tool_decisions.md`에 기록한다.
 
 ## 2. 자동 진행 vs 사전 확인
 - 자료 수집·다운로드·드라이브 업로드·폴더 생성은 묻지 않고 바로 진행한다.
@@ -70,11 +75,13 @@
 - binary download는 same-origin `fetch → blob` (curl/wget 아님).
 - **Drive 업로드는 방법 D(`drive_uploader.py`, Drive API resumable+md5)를 최우선**으로 쓴다. Cowork에 연결된 폴더에 `drive_uploader.py`+`credentials.json`+`token.json` 이 있으면 브라우저 없이 무인 동작. 실행: `py|python3 drive_uploader.py --folder <ID> [--name-suffix _v2] <파일들>` (셋업: ir-collertor `scripts/SETUP_Drive_API_uploader.md`).
   - 커넥터 `create_file`은 `base64Content`에 **파일 참조 `sha256:<hex>:<절대경로>`**를 넣으면 앱이 바이트를 직접 채운다(모델 전사 없음, 2026-11 실측: 115KB txt·131~479KB PDF 5건·0.37MB docx 용량 일치, txt는 내려받아 sha256 일치). 한도는 커넥터 1회 호출 4.2MB(파일 실효 약 3.1MB) — 6.3MB·11MB PDF는 거부됐다(2026-11-27 재실측: 3,104,532 B 성공 / 4,137,449 B 거부). 파일 참조 방식은 업로드 후 응답 fileSize = 로컬 바이트(`wc -c`)로 검증 충분. 방법 D가 없는 세션(클라우드·claude.ai)에서는 파일 참조가 1순위이고 xlsx·md도 같다(2026-11-30 실측: xlsx를 `contentMimeType`=xlsx MIME, `disableConversionToGoogleType=true`로 업로드, 응답 fileSize 일치).
-    - **대용량 PDF 폴백(약 3.1MB 초과)**: ① qpdf 무손실 재압축 → ② 그래도 크면 `qpdf --pages`로 페이지 범위 분할(`_partNofM_pA-B.pdf`) → ③ 분할이 10조각 이상이거나 이미지 위주라 재압축 효과가 없으면(gs/pikepdf 20→15MB 실측) `pdftotext` 읽기 순서 모드(`-layout` 금지 — 다단 편집물이 뒤섞임) 페이지 마커 텍스트를 올리고 원본 URL 기재 + 수동 업로드 요청.
+    - **대용량 PDF 폴백(약 3.1MB 초과)**: ① qpdf 무손실 재압축 → ② 그래도 크면 `qpdf --pages`로 페이지 범위 분할(`_partNofM_pA-B.pdf` — jp-research-collector `scripts/split_pdf.py`가 파일당 3.0MB 이하로 탐욕 분할한다. 분할은 공유 리소스가 조각마다 복제돼 총량이 늘어난다: 16.3MB → 19.9MB/8조각, +20%) → ③ 분할이 10조각 이상이거나 이미지 위주라 재압축 효과가 없으면(gs/pikepdf 20→15MB 실측) `pdftotext` 읽기 순서 모드(`-layout` 금지 — 다단 편집물이 뒤섞임) 페이지 마커 텍스트를 올리고 원본 URL 기재 + 수동 업로드 요청.
     - 클라우드 세션의 데스크톱 Drive 미러 경유(`device_request_folder_access` → `device_commit_files`)는 auto mode 분류기가 1회 거부할 수 있다 — 사용자가 채팅으로 허용 의사를 밝힌 뒤 재요청하면 승인된다(2026-11 실측, 20건·약 135MB 1회 호출 → 약 30초 후 Drive 반영 → `search_files`로 id 확보 → `copy_file`로 캐논 폴더). 대용량이 예상되면 시작 시 폴더 연결을 먼저 요청하고, 안 되면 보고에 미업로드 목록 + 선택지를 남긴다.
-      폴더를 연결할 수 있는 세션이면 3.1MB 초과 PDF는 qpdf 폴백보다 이 미러 경로를 먼저 쓴다(2026-12 4901: 30건·187MB 1회 commit, 분류기 거부 없이 약 30초 내 반영, 전건 용량 일치. 이미지 위주 IR PDF는 qpdf 재압축 효과 0~7%).
+      폴더를 연결할 수 있는 세션이면 3.1MB 초과 PDF는 qpdf 폴백보다 이 미러 경로를 먼저 쓴다(2026-12 4901: 30건·187MB 1회 commit, 분류기 거부 없이 약 30초 내 반영, 전건 용량 일치). qpdf 재압축 효과는 사이트에 따라 0~40%다(이미지 위주 IR PDF·통합보고서 0~7%, 8056 통합보고서 장별 PDF는 `--recompress-flate --compression-level=9 --object-streams=generate`로 −29~−41%, 有報 −7.5%로 전부 3.1MB 아래) — 한도를 조금 넘는 파일은 qpdf 1회를 먼저 해 보고, 그래도 크면 미러로 보낸다.
+    - **혼합 업로드 순서(2026-12 실측 4704·5889·3064)**: 3.1MB 이하는 `create_file` 파일 참조로 캐논 폴더에 바로(1파일 1호출), 초과분만 미러 `Desktop\Drive\_{영문사명}{코드}_intake_{YYMMDD}\`에 `device_commit_files` 1회 → `search_files`(parentId=intake 폴더) 1회로 전 파일 id 확보 → `copy_file`(title 지정)로 캐논 폴더에 넣는다. 미러에는 초과분 사본만 남아 정리 대상이 준다. 실측: 초과분 8~13건·29~86MB가 분류기 거부 없이 약 30초~2분 안에 반영, 전건 용량 일치.
+    - `device_commit_files`의 stagedPath는 파일당 25MB 한도다 — 더 큰 공개 PDF는 데스크톱 `device_bash`로 원본 URL을 intake 폴더에 직접 curl한다(2026-12 실측: 28.6MB 1회 성공, 용량 일치). intake 폴더 파일은 `canMoveItemWithinDrive=false`라 캐논 폴더로는 `copy_file`만 된다.
     - 미러(`Desktop\Drive`)에 `cp`한 파일은 수십 초 뒤 nlink=2(하드링크)가 되어 `device_stage_files`가 'file is hardlinked'로 거부한다 → 컨테이너로 가져올 파일(텍스트 변환본 등)은 미러가 아니라 다운로드 폴더에 python으로 새로 써서 스테이징한다(2026-12).
-    - claude.ai 샌드박스에서 `/mnt/user-data/outputs` 아래 파일은 파일 참조가 거부된다("can't be sent by reference") — `/home/claude` 아래로 복사한 뒤 참조한다(2026-11 실측, docx 4건 용량 일치).
+    - claude.ai 샌드박스에서 `/mnt/user-data/outputs`·`/mnt/project-files` 아래 파일은 파일 참조가 거부된다("can't be sent by reference") — 세션 작업 폴더(`/home/claude`, `/home/user/upload` 등) 아래로 복사한 뒤 참조한다(2026-11 실측, docx 4건 용량 일치. `/mnt/project-files`는 2026-12 실측).
     - 업로드 직후 `read_file_content`가 빈 문자열을 줄 수 있다(docx 인덱싱 지연). 30초 뒤 1회 재확인하고, 그래도 비면 '본문 재확인'(§4-3)은 `download_file_content`로 받아 sha256 일치 + python-docx 문단 추출로 대체한다. 해시가 다르면 손상으로 보고 재업로드.
   - 파일 참조 미지원(인라인 base64만) 환경에서만 아래 한도·방법 D 폴백을 적용한다. 인라인 base64를 직접 타이핑하는 경우만 **≲30KB**(2026-10 실측: 45KB docx에서도 1글자 전사 오류). 약 3MB를 넘거나 파일 참조를 쓸 수 없으면 방법 D, 업로더가 없으면 연결된 로컬 Drive 동기화 폴더 경유 또는 사용자 수동 업로드로 돌리고 실패 항목으로 flag한다. `file_upload`(Chrome)는 Google Drive가 HTML `<input type=file>` 을 안 열어 **부적합**.
   - 인라인 base64 업로드는 용량 일치만으로 검증되지 않는다(1글자 전사 오류도 용량 동일). 업로드 후 `download_file_content`로 받아 로컬 md5 비교 + docx/xlsx는 zip `testzip`. 같은 위치에서 오류가 반복되면 해당 zip 엔트리 압축방식을 바꿔(예: STORED) 새 파일명으로 재업로드하고, 손상본 정리는 사용자 확인 후.
@@ -82,8 +89,16 @@
 - EDINET은 API v2 + `Investment Research/_config/edinet_api.txt` 구독키.
 - 클라우드 셸 allowlist에 막힌 일본 회사 IR PDF(eir-parts)·EDINET PDF는 데스크톱 기기 연결 세션의 `device_bash` curl로 받아진다(2026-12). 받은 뒤 `head -c4` = `%PDF` 확인.
 - **Drive에 이미 있는 PDF 재활용(클라우드 세션)**: Drive 커넥터 `download_file_content`는 바이너리를 컨테이너 파일로 바로 저장한다(base64 아님, 2.7MB도 성공, 2026-12) → `pdftotext`/`pdftoppm` 파이프라인에 넣는다. 재수집보다 이 경로를 먼저 쓴다.
-  `pdftotext` 일본어 추출은 컨테이너 환경에 따라 다르다(language pack이 없으면 빈 출력) — 빈 출력이면 pypdf로 대체한다.
+  `pdftotext` 일본어 추출은 컨테이너 환경에 따라 다르다 — 클라우드 컨테이너는 Adobe-Japan1 language pack이 없어 빈 출력이나 'Missing language pack' 오류가 나므로 pypdf로 대체한다. pypdf도 일부 글꼴 인코딩(특히 適時開示·DATABOOK PDF)에서 문자가 깨진다(mojibake) → 수집 단계에서 텍스트층 추출 가능 여부를 일괄 점검하고, 실패 파일명을 수집 요약에 flag한다(실측 3046, 2026-12: 78건 중 15건).
 - **有報가 이미지 PDF(텍스트층 없음)일 때 숫자 대조**: OCR 전에 regfis.com 보고서 페이지(`https://regfis.com/reports/{제출일}_{docID}_{EDINET코드}_...`)를 WebFetch하면 관련당사자·주요고객·계약부채 수치를 텍스트로 받을 수 있다(검증 사례 5599, 2026-12).
+- **오디오·영상 transcript (팟캐스트·인터뷰·설명회 — Claude가 음성에서 만드는 전사본)**: 공개 팟캐스트·오디오는 아래 경로가 1순위다. YouTube 영상은 자막(Agent Reach)·사용자 제공(Gemini Neon 등, jp-research-collector §4-6)이 안 될 때의 폴백으로 쓴다.
+  - 찾기: Apple Podcasts 링크면 show id로 `https://itunes.apple.com/lookup?id=<id>` → `feedUrl` → RSS의 해당 에피소드 `enclosure`(mp3). RSS에 `podcast:transcript` 태그가 있으면 그것부터 쓴다. 에피소드 검색은 `https://itunes.apple.com/search?term=<q>&media=podcast&entity=podcastEpisode&limit=200`(키 불필요, releaseDate·trackTimeMillis·episodeUrl).
+  - 받기: `curl -L`. 클라우드 세션에서 itunes·anchor.fm·cloudfront·megaphone·podtrac·libsyn·acast·art19·blubrry·huggingface 접속 확인(2026-12-15). YouTube는 클라우드에서 봇 차단('Sign in to confirm')이라 자막·오디오 모두 안 된다 → 데스크톱 Agent Reach 또는 사용자 제공. 원본 오디오는 용량 때문에 Drive에 올리지 않고 링크만 머리말에 남긴다.
+  - 전사: `pip install --break-system-packages faster-whisper` → `WhisperModel("small.en", device="cpu", compute_type="int8", cpu_threads=<코어수>)`, `transcribe(beam_size=1, vad_filter=True, language="en", initial_prompt=<출연자·핵심 고유명사>)`. 일본어 등은 다국어 small/medium + `language` 지정. 파일 경로를 넘겨 `TypeError: open() got an unexpected keyword argument 'metadata_errors'`(설치된 av 버전 충돌)가 나면 ffmpeg로 16kHz mono s16le 디코딩한 numpy float32 배열을 넘긴다. 2코어에서 75분 오디오가 약 11분(small.en) — 백그라운드로 돌리고 진행만 확인한다.
+  - 정리본 형식(사용자 요청 2026-12-15 "요약이 아니라 빠짐없이, 잘 읽히게"): 머리말(제목 — 쇼·회차·주제, 공개일·녹음일·길이, 진행자·게스트 직함, 원본 링크 — 에피소드·오디오·쇼 노트, 정리 방식 1줄 "자동 받아쓰기 후 정리. 요약·생략 없음, 말버릇·되풀이·맞장구·광고만 제거. 화자는 맥락으로 구분. [?] 잘 안 들린 부분, [ ] 정리자 보충. 인용 전 숫자는 오디오 확인") → 목차(주제 섹션 보통 8~25개, 각 [타임스탬프]) → 본문(섹션 제목 = 사용자 언어로 쓴 주제 + [타임스탬프], 발화는 화자별 문단 `**성:** [mm:ss] 본문`, 1시간 넘으면 [h:mm:ss], 본문은 원어 그대로 — 번역은 요청 시만).
+  - 정리 규칙: 내용·숫자·고유명사·여담은 모두 남긴다(요약 금지). 말버릇·같은 말 반복·하다 만 문장·의미 없는 맞장구만 지우고 표현은 바꾸지 않는다. 오인식은 맥락상 확실할 때만 고치고 불확실하면 [?]/[불명확]. 화자의 사실 오류는 고치지 않고 [sic]. 광고·후원·면책 고지는 "(광고 생략 mm:ss–mm:ss)" 한 줄. 정리 뒤 원문의 숫자·핵심 고유명사 목록을 python으로 정리본과 대조해 누락 0을 확인한다.
+  - 산출: md를 Drive에 Google 문서로 올린다(`create_file`, contentMimeType `text/markdown`, 변환 허용 — 제목·굵게·목록 유지 확인). 새 버전은 §4(`_v2`, 직전 버전 휴지통).
+  - ir-meeting-transcript의 Transync 원문 저장은 원문 보존 목적이라 이 형식을 적용하지 않는다(정리본이 필요하면 별도 파일로 추가).
 
 ## 10. Self-review 위치
 - self-review 섹션은 마지막 워크플로우 스텝 바로 뒤에 둔다 (문서 말미 원칙 블록보다 앞).

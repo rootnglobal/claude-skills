@@ -1,6 +1,6 @@
 ---
 name: company-primer
-version: 261214b
+version: 261217
 description: "처음 보는 종목을 위한 initiation 스타일 회사 개요(Word, 국문): 무엇을 팔고 고객이 왜 돈을 내며 실적이 어떻게 움직이는지 쉽게 설명하고, 지역·제품·고객별 매출/이익 분해, 산업구조·밸류체인·moat·리스크, 셀사이드 bull/bear를 정리. 투자의견·목표가·IR 질문은 제외. 트리거: 회사 개요, 사업 소개, 뭐 하는 회사, 비즈니스 모델, primer, initiation, 세그먼트 분해, 산업분석."
 ---
 
@@ -24,13 +24,14 @@ description: "처음 보는 종목을 위한 initiation 스타일 회사 개요(
 
 ## 0. 기본 설정 (묻지 말고 기본값으로 적용)
 - **산출물: Word(.docx) 1개.** 서술형 글 + 표 다수이므로 docx가 맞다. 엑셀은 쓰지 않는다.
-  작성 시 docx 스킬(`/mnt/skills/public/docx/SKILL.md`)을 읽고 그 컨벤션을 따른다(폰트 Malgun Gothic, 국문).
+  작성 시 docx 스킬(`/mnt/skills/public/docx/SKILL.md`)을 읽고 그 컨벤션을 따른다(폰트 Malgun Gothic, 국문). 무인 예약 세션처럼 그 경로가 없으면 python-docx로 같은 컨벤션을 직접 적용한다.
 - **저장 위치 2곳:** ① 로컬 사본 — 호출한 지시문(예약 작업·상위 스킬)에 출력 경로가 있으면 그 경로에 둔다. 없으면 `/mnt/user-data/outputs/`(ASCII 파일명) → `present_files`. 클라우드 예약 세션처럼 이 경로·도구가 없는 환경이 있어서다.
   ② 구글 드라이브 `Investment Research/[종목명 (티커)]/리서치/`에 업로드.
   → 드라이브에 올리면 미리보기·Google Doc 열기가 되고, 뒤따르는 `investment-note`·
   `ir-question-prep`가 `read_file_content`로 그대로 집어갈 수 있다(§4 인계 구조).
 - **언어: 국문.**  **눈높이: 초보자.** 업계를 몰라도 한 번 읽고 "이래서 돈을 버는 회사구나"가 되게 쓴다.
 - 데이터룸이 이미 있으면 그걸 읽고, 없으면 수집 스킬·웹·공시로 직접 채운다(§1).
+- **시간 제한이 있을 때:** 호출한 지시문에 시간 제한이 있으면 §3-7 세그먼트 분해와 §3-8 Q×P×Margin을 먼저 지키고, 줄이거나 뺀 장의 목록을 문서 머리말에 적는다.
 
 ## 1. 자료 수집 (research first — 출력 구조 채우기 전에 완료)
 
@@ -54,6 +55,8 @@ description: "처음 보는 종목을 위한 initiation 스타일 회사 개요(
      경영진이 사업을 **자기 말로 설명하는** 최고의 primer 소스다. 최근 2~4개를 정독해
      경영진이 반복 강조하는 KPI·성장 스토리·Q&A에서 애널리스트들이 파고드는 지점을 뽑는다
      (= §3-9 시장 프레임의 직접 입력). 없고 Chrome 가용이면 `capiq-collector`로 수집 시도.
+     일본 종목은 회사 IR 사이트의 決算説明会 書き起こし·質疑応答 PDF가 transcript를 대신할 수 있으니 함께 확인한다.
+   - **説明会資料가 TDnet에 없을 때:** 회사 IR 페이지가 스크립트로 목록을 불러와 정적 HTML에 PDF 링크가 없으면, 페이지 소스의 xj-storage 로더 주소에서 회사ID를 찾아 xj-storage 공개 목록(JSON)에서 최근 2년 説明会資料를 받는다. 못 찾으면 IR 사이트 확인 필요로 기록하고 넘어간다.
    - 데이터룸이 비었으면 곧바로 `ir-collertor`(일본 `jp-research-collector`), 필요 시 `news-collector`를
      먼저 불러 1차 수집한다. 묻지 말고 진행하되 **fail-fast**(소스당 1~2회, 막히면 다음). 없으면 공시·공식 IR로 직접.
 4. **supply chain 관점 필수.** 고객/모회사/경쟁사/소재·부품·장비 협력사의 제품·IR·뉴스로

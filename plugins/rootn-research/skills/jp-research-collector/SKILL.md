@@ -1,6 +1,6 @@
 ---
 name: jp-research-collector
-version: 261210
+version: 261217
 description: "일본 종목 리서치 자료 수집 스킬: Kabutan·Minkabu·株予報Pro 컨센서스, 四季報 독자예상, 공식 IR 결산설명자료 PDF, Shared Research·IR Agents 취재노트·개인투자자 IR Q&A·YouTube 설명회/인터뷰 자막·X 반응을 모아 종목명_티커_YYMM 폴더로 정리. 트리거: 일본 종목 리서치, 일본주 자료 수집, 日本株リサーチ, 株探, 四季報, Shared Research, 일본 결산설명회, 유튜브 자막, X 반응, 4자리 코드와 자료 요청."
 ---
 
@@ -98,7 +98,9 @@ WebSearch로 기본 정보를 파악한다:
  
 아래 3개 사이트에서 컨센서스 정보를 수집한다. 각 사이트의 페이지를 Chrome으로 열고, 페이지 내용을 읽어서 주요 데이터를 텍스트 파일로 정리한다.
 
-> **효율 팁 (실전 검증, TOWA 6315)**: Kabutan(`stock/finance?code=`)·Kabuyoho(`sp/reportAnalyst?bcode=`)는 클라우드 `curl -sL -A "Mozilla/5.0"`로 200 응답하는 경우가 많다. **먼저 curl로 HTML을 받아 파싱하면 브라우저 탭 없이 훨씬 빠르다** — 재무 테이블은 `pandas.read_html`, 컨센 텍스트는 태그 제거로 추출. 403/차단이면 그때 Chrome으로 폴백한다. **Minkabu(`/analyst_consensus`)는 curl 403이 잦지만 종목에 따라 200으로 컨센 HTML이 오기도 한다(검증 사례 6480, 2026-09: 200).** Kabuyoho도 종목·환경마다 다르다(JS 렌더링이라 curl HTML에 컨센이 비는 경우가 있음). → **두 사이트 모두 curl 1회 시도, 403이거나 본문에 컨센 숫자가 없으면 Chrome `get_page_text`로 폴백.** 클라우드 egress 제한 환경(§3-1 네트워크 전제 `000`)이면 처음부터 Chrome 단독.
+> **효율 팁 (실전 검증, TOWA 6315)**: Kabutan(`stock/finance?code=`)·Kabuyoho(`sp/reportAnalyst?bcode=`)는 클라우드 `curl -sL -A "Mozilla/5.0"`로 200 응답하는 경우가 많다. **먼저 curl로 HTML을 받아 파싱하면 브라우저 탭 없이 훨씬 빠르다** — 재무 테이블은 `pandas.read_html`, 컨센 텍스트는 태그 제거로 추출. 403/차단이면 전체 Chrome UA로 1회 재시도(§2-3)한 뒤 Chrome으로 폴백한다. **Minkabu(`/analyst_consensus`)는 curl 403이 잦지만 종목에 따라 200으로 컨센 HTML이 오기도 한다(검증 사례 6480, 2026-09: 200).** Kabuyoho도 종목·환경마다 다르다(JS 렌더링이라 curl HTML에 컨센이 비는 경우가 있음). → **두 사이트 모두 curl 1회 시도, 403이거나 본문에 컨센 숫자가 없으면 Chrome `get_page_text`로 폴백.** 클라우드 egress 제한 환경(§3-1 네트워크 전제 `000`)이면 처음부터 Chrome 단독.
+>
+> **Parallel Search `web_fetch`(캐시) 폴백**: egress `000`이라 캐시 사본을 쓰면 응답의 `acquired_at`을 저장 파일 머리에 적는다. 1개월 넘게 지났으면 `stale`로 표기하고 최신 분기는 決算短信 텍스트로 채운다(실측 2026-12: Kabutan 5243 캐시가 5개월 전 사본, 株予報 3922는 옛 사본만 있고 갱신은 rate limit에 막힘).
  
 ### 2-1. 株予報Pro (kabuyoho.jp) — 컨센서스 예상
  
@@ -133,6 +135,7 @@ Chrome navigate → https://minkabu.jp/stock/{종목코드}/analyst_consensus
 - `analyst_consensus`가 404('ページが見つかりませんでした')면 오류가 아니라 애널리스트 커버리지 0 신호로 기록한다.
 - curl 응답이 수백 바이트(9147 실측 520B, 2026-12)면 차단 페이지다 → Chrome `get_page_text`로 폴백.
 - Chrome 폴백 때 페이지가 한국어로 자동번역되면 '目標株価' 문자열 검색이 실패한다 → innerText 검색은 `/목표 주가|目標株価|애널리스트 컨센서스/`처럼 한·일 병기 정규식으로 한다(검증 사례 4901, 2026-12).
+- 클라우드 브라우저(remote-browser)에서 'Let's confirm you are human'(AWS WAF 계열) 챌린지가 뜨면 풀지 않고 skip하고, 사용자 Chrome(Claude in Chrome)으로만 1회 재시도한다(검증 사례 8056, 2026-12). Claude in Chrome에서도 같은 챌린지가 뜨면(3064, 2026-12) 그 세션은 Minkabu를 중단한다 — 株予報 `reportTarget`·`sp/reportAnalyst`(curl 200)가 목표주가·레이팅을 대신한다.
  
 ### 2-3. Kabutan (kabutan.jp) — 재무 데이터 (★ 가장 풍부한 데이터)
  
@@ -155,6 +158,8 @@ Chrome navigate → https://kabutan.jp/stock/finance?code={종목코드}
 추출한 데이터를 `financials_kabutan.txt`에 구조화하여 저장한다. 저장 전에 '株探プレミアム' 잠김 문구가 든 셀은 빈칸으로 바꾸고 유효 표(연간·분기·CF·BS)만 남긴다 — 잠김 문구가 셀마다 반복되면 80KB 중 대부분이 boilerplate가 되어 다음 단계 읽기에서 토큰을 낭비한다(실측 2026-12). **특기사항**(상향수정 횟수, 과거최고 여부, 특이 분기 등)도 파일 하단에 코멘트로 추가한다.
 
 > **팁**: Kabutan 페이지의 JavaScript 경고("JavaScriptが無効になっています")는 무시해도 된다. `get_page_text`로 데이터 테이블 내용은 정상 추출된다.
+
+- curl은 UA를 `Mozilla/5.0`만 주면 403이 나는 종목이 있다 — 전체 Chrome UA 문자열(`Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36`)이면 200(검증 사례 6145, 2026-12). 403이면 Chrome 폴백 전에 full UA로 1회 재시도한다.
 
 ### 2-4. CapIQ estimates export — BEst 덤프 없을 때 컨센 1차 소스
 
@@ -207,8 +212,11 @@ EDINET 유가증권보고서를 AI로 요약·가공해 보여주는 무료 중�
 종목을 다룬 note.com 개별주 분석글 링크가 붙는다 (예: 밸류에이션 위화감 지적,
 경쟁사 비교, 수요처 분석 등 심층글). 처리:
 1. 링크 전부 수집 → 제목·작성자·날짜를 `kabuyomi_{종목코드}.txt`에 목록화
+   - 링크 실체는 `https://money.note.com/companies/{code}` → `note.com/tag/vm/investment_money/company-{code}`(noteマネー 종목 페이지) 리다이렉트다. 클라우드 curl은 202/0B라 목록은 Chrome `get_page_text`, 개별 글 href는 `read_page`(ref_id)로 얻는다(검증 사례 5889, 2026-12).
 2. 투자 판단에 유용해 보이는 글(실적 드라이버·경쟁 구도·bull/bear 논점을 다루는 것)은
-   열어서 무료 범위를 `get_page_text`로 수집 → `note_{작성자}_{YYYY-MM}.txt`
+   본문을 Chrome 대신 note API `https://note.com/api/v3/notes/{note_key}`(curl 200, JSON)로 받아 `note_{작성자}_{YYYY-MM}.txt`로 저장한다.
+   `data.body`(무료분 HTML)·`price`·`can_read`·`is_limited`·`publish_at`·`user.urlname`을 쓴다. `price`>0이면 무료 도입부만 들어오므로 파일명에 `_free_part`를 붙이고 3번 구매 검토 목록에 올린다.
+   `is_limited=true`이고 body가 비면 멤버십 한정 → 제목·링크만 기록(검증 사례 5714·5889, 2026-12).
 3. **유료 note 기사**(유료 라인 이후 잠김)는 무료 도입부로 논지를 파악하고, 가치 있어
    보이면 **결과 보고에 제목·작성자·가격·링크를 "note 유료 기사 구매 검토"로 표기**
    — 사용자가 승인하면 구매 진행(결제는 항상 사전 확인). 개인 작성 글이므로
@@ -240,6 +248,8 @@ WebSearch → "{회사명} IR 決算説明 投資家情報"
 - `https://www.{company}.co.jp/ir/briefing/` — 결산설명회 자료
 - `https://www.{company}.co.jp/ir/library/` — IR 라이브러리
 - `https://www.{company}.co.jp/ir/result/` — 결산단신
+
+**S3/CloudFront 정적 IR 사이트**: `/ir/`가 HTTP 200인데 0바이트(`Content-Type: application/octet-stream`, `server: AmazonS3`)이고 `/ir/library/` 같은 디렉터리형 경로가 403이면 차단이 아니라 S3 키가 없는 것이다 → 경로 끝에 `index.html`을 붙여 재시도한다(`/ir/index.html`, `/ir/library/index.html`). 이 403을 차단으로 보고 Chrome으로 넘어가지 않는다(검증 사례 3064, 2026-12).
 
 **★결산설명회 페이지가 IR 라이브러리 하위에 없을 때 (흔함)**
 
@@ -328,6 +338,8 @@ head -c4 ir_presentation_YYYY-MM_설명.pdf  # %PDF 이면 정상 (HTML 404 페�
 - 질의응답 요약 (質疑応答要旨) — 있으면 반드시 수집 (투자 인사이트 풍부)
 - 결산단신 (決算短信) — 최신 1~2개만
 - **Supplemental Financial Data (Excel) — 매 분기.** 결산설명 라이브러리(`/ir/library/`, `/ir/briefing/`) 하위가 아니라 **IR 톱페이지(`/ir.html`)의 IR News 피드나 `presentation.html`에 `[XLS]` 아이콘으로 걸려 있는 경우가 많다.** 라이브러리 목록만 보고 "Excel 없음"이라 단정하지 말고, 톱페이지 뉴스 피드·presentation 페이지의 첨부 아이콘까지 확인한다. (검증 사례: Sansan은 분기별 `Supplemental Financial Data for Qx FYxxxx.xlsx`를 톱페이지 피드로 제공)
+- 適時開示 타임라인(2년) — 회사 IR 뉴스 RSS(`rss.php`, `/feed/` 등)나 전량 피드 JSON이 있으면 TDnet보다 먼저 1차 인덱스로 쓴다. 날짜·제목·PDF 링크가 한 번에 나온다(검증 사례 8056, 2026-12: RSS 619건 중 2년치 59건. 3064는 `/js/json/ir_release.json`). WordPress NEWS 피드는 §3-1g, 회사 사이트 접근 불가면 §3-1h.
+- **소형 적시공시 번들**: 1~5p 공시(지배구조 이벤트·자사주·CG보고서·배당·업적수정·자회사)는 `qpdf --empty --pages a.pdf b.pdf … -- bundle.pdf`로 유형별 1개 PDF로 묶고, 수록 순서를 적은 index txt를 같이 올린다 — Drive 파일 수와 업로드 호출 수가 준다(검증 사례 5889: 24건 → 4건, 2026-12). 묶은 목록은 수집 요약에도 적는다.
 
 **XLS/CSV 링크 추출 (위 PDF 추출과 별도로 톱페이지·presentation 페이지에서 반드시 1회 실행):**
 
@@ -370,10 +382,13 @@ ir_supplemental_data_YYYY-MM_FYxxxxQx.xlsx
 
 처리:
 1. 최근 24개월치 PDF를 §5의 JSZip 일괄 다운로드로 확보 (`monthly_YYYY_MM.pdf`)
-2. **최신 1건만** pdf.js로 텍스트 추출해 `leading_indicators_*.txt`에 표로 정리
+2. **최신 1건만** pdf.js로 텍스트 추출해 `leading_indicators_*.txt`에 표로 정리. 12월분 PDF 하나에 당기·전기 12개월이 다 들어 있는 회사가 많다 — 그때는 3년치 표를 연말 PDF 2개 + 최신 1건(3파일)만 파싱해 만든다(나머지는 보관용). curl 경로면 `pdftotext -layout`으로 '当期/前期/営業日数/新規顧客' 행을 읽는다(검증 사례 3064, 2026-12).
 3. 요약에는 반드시 **YoY 수준이 아니라 YoY의 가속/감속(2차 미분)** 을 적는다.
    예) "日本発 항공 1Q +112% → 2Q +110% → 7·8월 +125% = 가속"
 4. 회사가 "경영계획 KPI에 대응한다"고 주석을 단 지표는 ★표기 — 회사 스스로 책임지는 숫자다
+5. YoY 외에 2년 누적(복리) 기존점 성장률을 같이 적는다 — 고베이스·저베이스 직후에는 YoY 부호 전환이 기저효과뿐인 경우가 많다(실측 A사: YoY는 플러스로 돌았지만 2년 누적은 감속기 수준 그대로).
+6. 영업일수가 공시되면 일당 YoY를 같이 계산한다 — 명목 YoY와 차이가 크다(실측 A사: 5%p 넘게 차이).
+7. 월차 개시 종료 공지('月次業績開示…終了' 등)를 grep해 있으면 수집 요약 맨 위에 적는다.
 
 > 실측(A사): 월차에서 주력 국내 사업 물량은 전부 마이너스인데 세그먼트 이익은 증익 계획
 > → "증익은 물량이 아니라 가격개정"이라는 결론이 월차 하나로 검증됐다. 이런 교차검증이 이 단계의 목적이다.
@@ -415,12 +430,19 @@ ir_supplemental_data_YYYY-MM_FYxxxxQx.xlsx
 
 회사 NEWS가 WordPress면 `/news/feed/?paged=N` RSS를 N=1부터 빈 페이지까지 받아 2년치를 일괄 인덱싱한다(제품 출시·전시회·재해/조업 공지 등 TDnet에 안 나오는 이벤트). 제목·날짜·링크만 `news_index.txt`에 남긴다. 실측: 6941, 2026-11.
 
+### 3-1h. 회사 IR 사이트 접근 불가 시 — TDnet·EDINET 폴백
+
+- **증상**: 회사 도메인이 클라우드 curl·데스크톱 VM curl 모두 connection reset(`000`)이고 Chrome 이동도 응답이 없다(검증 사례 5889, 2026-12).
+- **適時開示**: Kabutan 종목별 개시 목록 `https://kabutan.jp/stock/news?code={code}&nmode=3&page=N`(N=1..8 ≈ 2년, curl 200)을 파싱해 `<time datetime>`과 href `kabutan.jp/disclosures/pdf/{YYYYMMDD}/{docid}/`를 뽑는다 → PDF 실주소 `https://tdnet-pdf.kabutan.jp/{YYYYMMDD}/{docid}.pdf`(클라우드 curl 200). `https://kabutan.jp/disclosures/?code=`는 code를 무시하고 전체 시장 목록을 주므로 쓰지 않는다. 영문 중복(제목이 영문 대문자로 시작)은 빼고, 출점 공시는 PDF 대신 목록 txt로 남긴다.
+- **有報·半期**: EDINET API v2 `documents.json`을 제출 예상 기간(有報는 결산월 +3개월 말, 半期는 반기말 +45일 전후)만 일별 조회해 `(x.get('secCode') or '') == '{code}0'`으로 docID를 찾고(`secCode`는 null일 수 있다) `/api/v2/documents/{docID}?type=2`로 PDF를 받는다(5889: 4건 1회 성공).
+
 ### 3-2. CapIQ transcripts — transcript 1차 소스 (Chrome 가용 시)
 
 Chrome에 CapIQ 로그인 상태면 `capiq-collector` §2-2 절차로 earnings call transcripts
 최근 2년치(Q&A 포함)를 다운로드한다 → `IR/transcripts/`. ログミー가 커버하지 못하는
 중소형·B2B 종목도 CapIQ에는 있는 경우가 많다.
 - CapIQ에 없으면: §3-1의 질의응답 PDF(質疑応答) → §3-3 ログミー 순으로 fallback.
+- 회사 materials 페이지에 'スクリプト付き'로 `www.magicalir.net/{code}/slideshow/{id}/html/01.html` 링크가 있으면, 01.html 한 페이지에 전 슬라이드 제목과 발표 스크립트 전문(n/총장수 구분)이 들어 있다 → curl 200, BeautifulSoup `get_text`로 `ir_script_YYYY-MM_FYxxxx.txt` 저장(브라우저·자막 불필요, 신뢰도 별). 공식 質疑応答 PDF와 합치면 CapIQ·ログミー transcript를 대신한다(검증 사례 5714, 2026-12: 5회분).
 - 이미 확보한 분기는 재수집하지 않는다.
 
 ### 3-3. ログミーFinance (finance.logmi.jp) — 결산설명회 서면 기록 (CapIQ 없을 때 fallback)
@@ -440,6 +462,8 @@ WebSearch → "{회사명} site:finance.logmi.jp 決算説明会"
 
 - 회사 `irmovie.html` 등에 logmi 기사 링크가 모여 있는 경우가 많다 → 검색보다 먼저 스캔한다.
 - curl 200으로 받을 수 있으나 본문은 'ここから先は会員登録(無料)で' 이후 잘린다(전반부+일부 Q&A). 'もっとみる' 이후 푸터는 지우고 파일 상단에 `partial`을 표기한다.
+- ログミー 회사 페이지 ID는 종목코드가 아니다(5889 → `/companies/4218`, `/companies/5889`는 404). 기사 1건 HTML의 `/companies/숫자` 링크나 `site:finance.logmi.jp` 검색 결과에서 ID를 얻는다(2026-12).
+- TDnet에 '決算説明書き起こし公開' PDF를 올리는 회사가 있다 — 25~35p면 전문, 1p면 ログミー 링크 고지뿐이므로 페이지 수로 판별한다(검증 사례 5889 1Q·3Q, 2026-12).
  
 ---
  
@@ -459,7 +483,7 @@ WebSearch → "{회사명} site:sharedresearch.jp"
 ```
 `sharedresearch.jp/{ja,en}/companies/{종목코드}` 페이지는 **미커버 종목에도 존재**하므로 URL 존재만으로 커버로 판정하지 않는다(2026-10 SWCC 5805 요약에서 오판). 페이지 HTML의 `window.state.reportContent`가 null이고 `company.coverageInitiatedAt`도 null(status `DRAFT`)이면 `커버리지 없음(확인)`, 본문이 있으면 커버.
 
-**로그인 전에 임베드 본문부터**: `https://sharedresearch.jp/ja/companies/{code}` 페이지 HTML(curl 200, 약 3.7MB)에 리포트 본문 HTML이 JSON 문자열로 통째 임베드돼 있다(로그인 불필요). 가장 긴 JSON 문자열을 `json.loads` → BeautifulSoup으로 텍스트화하면 전문을 얻는다(3040: 약 14만 자). PDF 다운로드·로그인은 이 경로가 실패할 때만.
+**로그인 전에 임베드 본문부터**: `https://sharedresearch.jp/ja/companies/{code}` 페이지 HTML(curl 200, 약 3.7MB)에 리포트 본문 HTML이 JSON 문자열로 통째 임베드돼 있다(로그인 불필요). 가장 긴 JSON 문자열을 `json.loads` → BeautifulSoup으로 텍스트화하면 전문을 얻는다(3040: 약 14만 자). 회사 IR 사이트에 SR 리포트 링크가 있어도 이 임베드 경로를 먼저 쓴다(3046, 2026-12: `reportContent` 1개 문자열 1.5MB HTML에서 약 21만 자). PDF 다운로드·로그인은 이 경로가 실패할 때만.
 
 **로그인 절차 (★ React 사이트이므로 특별한 처리 필요):**
 
@@ -561,6 +585,7 @@ Kabu Berry: https://kabuberry.com/ (행사 목록) + YouTube "KabuBerry Channel"
 
 절차 (종목당 검색 1~2회로 fail-fast):
 1. 대상 종목의 과거 등판 여부를 검색. 없으면 즉시 skip — **중소형주라도 없는 게 정상**
+   - WebSearch에 안 잡히는 Q&A 書き起こし가 noteマネー 종목 페이지(§2-6)에만 있는 경우가 있으므로 그 목록도 확인한다(검증 사례 5889, 2026-12).
 2. Q&A 전문이 note 등 텍스트로 공개된 경우 → `get_page_text` 추출 →
    `kabuberry_qa_YYYY-MM.txt` / `shonan_qa_YYYY-MM.txt` (참가 회사 IR note에 올라오는
    경우가 많음: 예 `note.com/{회사}_ir`)
@@ -576,12 +601,18 @@ IR PDF·transcript에 없는 경영진 육성 발언과 시장 반응을 보완�
 - 대상(종목당 최대 8개, 우선순위 순):
   1. 회사 공식 결산설명회·사업설명회 동영상(회사 `irmovie`·IR 이벤트 페이지 링크 → 공식 YouTube 채널). 최근 2년, CapIQ·ログミー transcript가 없는 분기만
      - 회사 IR 페이지가 eir-parts 등 JS 위젯이라 WebFetch로 동영상 링크가 안 보이면 キタイシホン `https://kitaishihon.com/company/{code}/ir-meeting`에서 결산설명 동영상 목록을 본다(로그인 없이 열람, 검증 사례 5599, 2026-12). 유튜브 호스팅이면 자막은 업무 데스크톱 Agent Reach 또는 위 절차로 받는다.
+     - 회사 IR 페이지·キタイシホン에 영상 링크가 없으면 東証IRムービー・スクエア(TSE IR MOVIE SQUARE) YouTube 채널을 본다 — 기관투자자용 결산설명회 영상이 올라온다(`{日本語社名} 決算説明動画 東証IRムービー・スクエア` 또는 채널 내 검색, 검증 사례 5599, 2026-11).
   2. 社長·CFO 인터뷰(日経CNBC·テレ東BIZ·IRTV 등 미디어 채널, 회사 채널). 최근 12개월
   3. Kabu Berry·湘南 등 개인투자자 IR 세미나 영상(§4-5에서 텍스트 Q&A를 못 찾았을 때)
   4. 개인투자자 유튜버의 종목 리뷰. 최근 12개월, 조회수 상위 최대 2개, "신뢰도 낮음"
 - 검색어: `{日本語社名} 決算説明会` / `{日本語社名} 社長 インタビュー` / `{코드} 銘柄分析`
 - 자막 JSON은 파일로 받고 Python으로 본문만 txt로 저장한다(세션에 통째로 붙이지 않음, 공통 규칙 §14). 파일 첫 줄에 영상 URL·채널·게시일·자막 종류(수동/자동)·신뢰도. 자동자막은 "신뢰도 중 — 숫자·고유명사는 PDF 대조".
-- 429·자막 없음·Agent Reach 없음 → 그 영상은 링크·제목·게시일만 `수집_요약.txt`에 기록하고 넘어간다(재시도 1회 이내, 음성 인식 안 함). 자막을 못 받은 1·2번 영상 URL은 결과 보고의 비차단 요청에 "Gemini Notebook 소스 추가 후보"로 모은다(industry_video.md 경로 2, 공통 규칙 §2).
+- **대상 1번(공식 설명회 영상)에 텍스트 transcript(CapIQ·IR 페이지·ログミー·magicalir)가 없을 때** — 질문지 품질에 바로 영향을 주므로 링크만 남기고 끝내지 않는다(실측 A사, 2026-12: 영상 transcript를 질문지 발송 뒤에 받아 보니 발송 질문 여럿이 설명회에서 이미 답한 내용이었다). 순서:
+  ① 업무 데스크톱·Mac mini: Agent Reach로 YouTube 자막(위 절차).
+  ② ①이 안 되는 세션(모바일·클라우드·Agent Reach 실패·429·자막 없음): 수집 단계 안에서 바로 사용자에게 요청한다. 결과 보고 끝의 비차단 요청으로 미루지 않고, 질문지 작성 전이면 질문지 확정 전에 받는다. 요청 문구에는 영상 제목·URL·게시일·길이와 받는 방법 1줄을 넣는다 — 'Gemini Neon 앱에서 이 영상 transcript를 받아 붙여넣기, 또는 YouTube 영상 아래 …더보기 → 스크립트 표시 → 전체 복사 후 붙여넣기'. Gemini Neon(Gemini 4 Neon 모델)은 사용자가 모바일 Gemini 앱에서 직접 실행하는 경로이고 Claude가 화면을 조작하지 않는다. `agent-delegate`에 gemini 위임이 생기면 그 경로를 먼저 쓴다. 답을 기다리는 동안 다른 수집은 계속한다.
+  ③ 사용자가 붙여넣으면 원문(일본어·타임스탬프 포함)에서 추천 영상 목록 같은 페이지 노이즈만 잘라 IR 폴더에 `{Ticker}_{분기}_briefing_script_ja_{YYYYMMDD}.txt`로 저장한다. 신뢰도는 자동자막과 같다("신뢰도 중 — 숫자·고유명사는 PDF 대조").
+  - 응답이 없고 오디오를 받을 수 있는 환경이면 공통 규칙 §9 '오디오·영상 transcript' 경로(음성 인식)로 받는다. 링크·제목·게시일만 기록하는 것은 이것까지 안 됐을 때의 마지막 폴백이다.
+- 대상 2~4번이 429·자막 없음·Agent Reach 없음이면 그 영상은 링크·제목·게시일만 `수집_요약.txt`에 기록하고 넘어간다(재시도 1회 이내, 음성 인식 안 함). 자막을 못 받은 2번 영상 URL은 결과 보고의 비차단 요청에 "Gemini Notebook 소스 추가 후보"로 모은다(industry_video.md 경로 2, 공통 규칙 §2 — 사용자가 Notebook 소스로 넣어 분석하는 경로로, 위 Gemini Neon transcript 요청과는 다르다).
 
 **(b) X 반응** — `agent-delegate` §5-2 Grok `x_search`로 종목당 1회(작업당 상한 공유, task id `jprc_{코드}_{YYMMDD}`). Agent Reach의 X 채널(실험·로그인)은 쓰지 않는다.
 - 한 프롬프트에 모두: 日本語社名·영문사명·코드·$티커 표기, 기간 최근 3개월(결산 직후면 결산일 전후 2주 강조), 찾을 것 = 회사 공식 계정 공지(신제품·이벤트), 실적·가이던스 반응, 제품·서비스 평판, 주요 논쟁·우려, 영향력 있는 계정의 주장.
@@ -680,7 +711,7 @@ IR PDF·transcript에 없는 경영진 육성 발언과 시장 반응을 보완�
 
 4. **텍스트 추출 저장**: Chrome `get_page_text`로 페이지 내용을 `.txt`로 저장. (Kabutan 재무, 컨센서스 등)
 
-5. **링크 수집**: 위 방법 모두 불가 시 `수집불가_링크모음.txt`에 URL·설명·접근불가 사유를 정리.
+5. **링크 수집**: 위 방법 모두 불가 시 `수집불가_링크모음.txt`에 URL·설명·접근불가 사유를 정리. '수집 불가'로 판단하기 전에 공통 규칙 §1 수집 경로 우선순위(웹 서비스는 Chrome까지, 화면 조작은 데스크톱 앱 전용)를 확인하고, 항목마다 화면 조작 가능 여부를 적는다.
 
 > **중요**: curl로 다운받은 PDF는 반드시 `file` 명령으로 확인한다. 200 bytes 미만이면 HTML 리다이렉트 응답일 가능성이 높으므로 다른 URL을 시도한다. JSZip 경로에서는 위 코드의 `byteLength < 2000` 가드가 같은 역할을 한다.
  
@@ -761,11 +792,12 @@ zip 및 브라우저 직접 다운로드분 (사용자 다운로드 폴더 — �
 | 1 | ... | ログミー | Transcript | 2025 Q3 |
  
 ### 다운로드 불가 (링크 제공)
-| # | 자료명 | 소스 | 링크 | 사유 |
-|---|--------|------|------|------|
+| # | 자료명 | 소스 | 링크 | 사유 | 화면 조작(가능-앱명/불가/미테스트) |
+|---|--------|------|------|------|------|
+- (egress 차단 클라우드 세션) PDF 원본 미업로드 — 데스크톱에서 `ir-collertor`로 {종목코드}를 실행해 {종목 폴더 링크}/IR/에 수집 필요
  
 ### 영상·X (§4-6)
-- 자막 확보 N건 / 링크만 M건(사유: 429·자막 없음·실행 환경) / Gemini Notebook 추가 후보 URL
+- 자막 확보 N건(경로: Agent Reach / Gemini Neon / 사용자 제공 / 음성 인식) / 사용자에게 요청한 영상 목록 / 링크만 M건(사유: 429·자막 없음·실행 환경) / Gemini Notebook 추가 후보 URL(Neon 요청과 별개)
 - X 확인: Grok / 폴백(Chrome) / skip — 비용 $X (이번 달 누계 $Y)
 
 ### 유료 소스 구독 검토 (해당 시)
@@ -796,6 +828,8 @@ zip 및 브라우저 직접 다운로드분 (사용자 다운로드 폴더 — �
  
 - **WebFetch 차단됨**: 일본 금융 사이트 대부분이 해당. Chrome 브라우저로 직접 접속.
 - **Chrome 연결 안 됨**: "Multiple Chrome extensions" 에러 시 사용자에게 Chrome 확장 프로그램 연결 확인 요청.
+- **`tabs_context_mcp`가 "Multiple Chrome browsers are connected"로 실패**: 브라우저 선택 질문이 필요하다. 공통 규칙 §2 비차단 요청대로 Chrome이 필요 없는 소스(IR curl·Kabutan·Kabuyoho·Drive 업로드)를 먼저 끝내고, 선택 질문은 Chrome이 필요한 소스(四季報·Minkabu·CapIQ·IR Agents 로그인분)를 묶어 한 번만 한다(2026-12 5714·8056).
+- **클라우드 브라우저에 "confirm you are human" 페이지**(AWS WAF 계열, kabutan 5243·minkabu 8056 실측 2026-12): 공통 규칙 §1 챌린지 규칙대로 그 소스는 바로 중단한다(재시도 없음). curl 경로나 사용자 Chrome으로 넘긴다.
 - **ログミー 기사가 안 나옴**: 중소형주·B2B 기업은 대부분 커버 안 됨. 공식 IR 페이지의 결산설명자료 PDF로 대체. **이것이 정상이다.**
 - **Shared Research 로그인 실패**: React 사이트이므로 일반 `form_input`만으로는 불충분. `javascript_tool`로 `nativeInputValueSetter` + `dispatchEvent`를 사용해야 함. 그래도 실패하면 비밀번호 변경 가능성 → 사용자에게 확인 요청.
 - **Shared Research에 종목 없음**: 커버리지가 약 250개사로 제한적. 없으면 skip.
@@ -818,7 +852,7 @@ zip 및 브라우저 직접 다운로드분 (사용자 다운로드 폴더 — �
 - **javascript_tool 출력이 중간에 잘림**: 언어와 무관하게 약 1,000자가 한계(2026-11 실측). 전문은 Blob 다운로드로 사용자 폴더에 떨구고, 툴 출력으로는 헤딩·문항 머리·핵심 수치만 정규식으로 뽑는다.
 - **cdnjs 스크립트 로드 실패**: 해당 사이트 CSP가 외부 스크립트를 막는 경우. IR 사이트는 대체로 허용되므로, 막히면 CSP가 느슨한 다른 자사 페이지(월차 페이지 등)로 이동해 같은 작업을 수행한다.
 - **지주회사 전환 종목의 과거 데이터 단절**: 티커가 바뀌었으면(예: 日本通運 9062 → NIPPON EXPRESS HD 9147, 2022.1 株式移転) 전환 전 공시는 구 법인명으로 EDINET에 있고, 결산기 변경이 겹치면 변칙 결산(예: 2021년 4~12월 9개월)이 섞인다. 회사가 접합해 공표하는 장기 재무 Excel이 있으면 그것을 1차 소스로 쓴다.
-- **순수 클라우드 세션에서 Drive 대용량 PDF 업로드**: 커넥터 `create_file`은 파일 참조(`sha256:<hex>:<절대경로>`) 방식이면 파일 약 3MB까지 올라간다(공통 규칙 §9). 그보다 큰 PDF는 §9 대용량 PDF 폴백(재압축 → 페이지 분할 → 텍스트+원본 URL+수동 업로드 요청)을 따르고 요약 '미업로드' 절에 flag(업로더·동기화 폴더가 있으면 §9 방법 D 우선). 사례: 3040 補足説明資料 8건·中計 PDF 3.5~7.6MB 미업로드.
+- **순수 클라우드 세션에서 Drive 대용량 PDF 업로드**: 커넥터 `create_file`은 파일 참조(`sha256:<hex>:<절대경로>`) 방식이면 파일 약 3MB까지 올라간다(공통 규칙 §9). 그보다 큰 PDF는 §9 대용량 PDF 폴백(재압축 → 페이지 분할(`scripts/split_pdf.py`) → 텍스트+원본 URL+수동 업로드 요청)을 따르고 요약 '미업로드' 절에 flag(업로더·동기화 폴더가 있으면 §9 방법 D 우선). 사례: 3040 補足説明資料 8건·中計 PDF 3.5~7.6MB 미업로드.
 - **built-in 브라우저(`mcp__remote-devices__Claude_Browser`)**: `javascript_tool`의 eval/`console.log`가 값을 반환하지 않음(undefined) → DOM 추출은 `read_page(filter=links/interactive)`를 쓴다. `form_input`은 elements 배열이 아니라 flat `{ref, value}` 스키마. (Claude in Chrome은 `javascript_tool` 반환값 정상)
 - **xj-storage PDF가 curl로 안 받아짐**(드묾): 브라우저에서 링크를 클릭하지 말고 `read_page`로 얻은 href를 그대로 curl. 200바이트 미만이면 hash/docid를 재확인한다(§3-1c).
 - **YouTube 자막 429(RATE_LIMITED)**: 같은 IP 연속 요청 시 발생(2026-11-24·12-04 실측). 영상 사이에 간격을 두고 종목당 8개를 넘기지 않는다. 429면 그 영상은 partial로 기록하고 넘어가며 재시도는 1회 이내.
@@ -843,3 +877,12 @@ zip 및 브라우저 직접 다운로드분 (사용자 다운로드 폴더 — �
 | Fujifilm Holdings | 4901 | ir.fujifilm.com (holdings.fujifilm.com/ja/investors는 404) | `/ja/investors/ir-materials/earnings-presentations.html`(설명회·TS·단신, 서버렌더 → curl 파싱). 개별 사업설명회 `/presentations/session.html`(상대 href — §3-1 urljoin 주의), 중계 `/presentations.html`, 有報 `/securities-reports.html`, 適時開示 `/disclosure-materials.html`. PDF 실호스트 data.swcms.net/file/ir-fujifilm/dam/… + ir.fujifilm.com 경로, 클라우드 curl 200. 회사 공식 트랜스크립트(質疑応答 포함) 매 분기 제공 → logmi·CapIQ 불필요. 데이터북 xlsx 없음 → Euroland(`jp-fji`) 임베드 JSON(§3-1). 사이트 링크 오류: FY2024Q3 일문 설명회 링크가 Q2 파일을 가리킴 → 파일명을 q3로 고치면 200. 통합보고서 전문 16~17MB → 장별 PDF(`fh_YYYY_00Nj.pdf`) 우선 |
 | Shin Nippon Biomedical Laboratories | 2395 | snbl.com | eir-parts 목록 JSON(`parts_id=2`, §3-1e). 説明会スクリプト PDF가 매 분기 `ir_material_for_fiscal_ym/{id}/00.pdf`로 제공(5~7MB → 커넥터 업로드 한도 초과 주의, 공통 규칙 §9) |
 | SWCC | 5805 | swcc.co.jp | irpocket 위젯(§3-1d, code 5805: `ir-all-all.js`·`release-all-latest-12m.js`). 決算説明会·テーマ別説明会 자료와 Q&A는 피드가 아니라 `/jpn/ir/meeting/output.html`·`particular_theme_briefing.html`에 `/jpn/ir/pdf/IR_presentationYYMMDD.pdf`·`IR_QAYYMMDD.pdf`로 걸림(클라우드 curl 200). 2Q 단신·보충자료는 irpocket에 URL 2개씩 중복(md5 동일) — 업로드 전 md5 중복 제거. `/jpn/ir/stock/analyst_coverage.html`에 커버 증권사 목록(기준일 표기, §4-0) |
+| DOWA Holdings | 5714 | hd.dowa.co.jp (www.dowa.co.jp → 리다이렉트) | 서버렌더 HTML이라 curl+BeautifulSoup로 전 링크 추출. 경영전략설명회(반기)·質疑応答議事録 `/ja/ir/library/materials.html`, 短信·補足 `/ja/ir/library/results.html`(PDF 실호스트 data.swcms.net/file/hd-dowa/dam/…), 有報·半期 `/ja/ir/library/sr.html`(S100xxxx.pdf), 데이터북 `financialdata_YYYY.xlsx`는 IR 라이브러리가 아니라 `/ja/ir/library/guide.html`(투자자 가이드)에 있어 놓치기 쉽다. 통합보고서 `/ja/ir/library/annual.html`(14~17MB → 분할 필요), 適時開示 목록 `/ja/ir/news.html`. 설명회 스크립트 전문은 magicalir.net(§3-2). 월차 없음 |
+| Trend Micro | 4704 | trendmicro.com | `/ja_jp/about/investor-relations/reports-presentation.html`(서버렌더 — 전 연도 아코디언이 정적 HTML에 들어 있어 curl 파싱으로 충분). PDF 실경로 `/content/dam/trendmicro/global/ja/about/investor-relations/reports-presentation/{YYYY}/{YYYY}q{n}/…`, 클라우드 curl 200. 분기마다 短信 + CFO 자료(일문) + CEO·COO 자료(일문 또는 영문), 2025년까지는 일본 사업 자료 별도. 質疑応答은 mp3 음성만 게시(텍스트 없음) → CapIQ transcript로 보완. 파일명에 일본어가 든 URL(短信全文 등)은 percent-encoding 후 curl. IR Day `/ir-day.html`, 커버 애널리스트 `/financial-analyst-coverage.html`(§4-0). 適時開示 목록 `/financial-releases.html`은 정적 HTML에 2022년 이전분만 있고 최근분은 JS 렌더 |
+| JINS Holdings | 3046 | jinsholdings.com | `/jp/ja/investors/presentationmaterials`(`/jp/ja/ir/`는 `/investors`로 리다이렉트, Next.js). 클라우드 curl 403(봇차단) → irpocket 피드(§3-1d, code 3046) curl 200으로 전량 확보: `ir-all-all.js`(결산설명·短信·有報·月次, 538건) + `release-all-*.js`(適時開示). 通期·2Q만 説明資料·DATABOOK(FY26부터 xlsx), '스크립트付' 판이 설명회 발언록(별도 Q&A·동영상·중계·통합보고서 없음). 월차 PDF는 국내만, 최신 1건에 4개년 YoY 표 수록 |
+| NITTOKU | 6145 | nittoku.co.jp | `/ir/data4/`(短信)·`data8/`(有報)·`data9/`(説明資料)·`data11/`(その他)·`data12/`(総会) 모두 xj-storage 위젯(company=61450, 로더 `/wp_201912/wp-content/themes/nittoku/xj/XjStorageLoaderlibrary01~05.js`). 정적 HTML엔 PDF 0건 → ir-collertor §2-3 `GetList2.aspx` JSON(doctype은 로더의 `documents_*` 값 합집합)으로 전체 627건 목록·PDF URL 확보, 클라우드 curl 200. 데이터북 xlsx 없음 → `/ir/con-fh2/`(業績ハイライト)의 xj public-graph `table_ja.js`(document.write 표)를 파싱해 5년 CSV로 대체. 반기 決算説明資料 8~18MB(커넥터 한도 초과 → 공통 규칙 §9 미러 경유). Q&A·transcript 미공개 |
+| Japan Eyewear Holdings | 5889 | japan-eyewear-holdings.co.jp | 클라우드·데스크톱 VM·Chrome 모두 접근 불가(2026-12) → TDnet(kabutan 경유)·EDINET·logmi(`/companies/4218`)로 대체(§3-1h). 招集通知 등은 `ss.fournines.co.jp/jeh/`에도 호스팅. 결산 1월. 3Q 書き起こし는 TDnet에 PDF 전문 공시 |
+| BIPROGY | 8056 | biprogy.com | `/invest-j/financial/pr.html`(説明会資料) — 서버렌더 HTML, 클라우드 curl 200, 링크는 `/invest-j/uploads/*.pdf`. 매 분기 `presentation{YYYY}q{N}_s_j*.pdf`(스크립트 포함판)·`qa{YYYY}q{N}_j*.pdf`(質疑応答)·`appendix…`(補足)·`financial_report…`(短信) — 파일명 YYYY=결산연도(3월말 기준, 2027q2=FY2027/3 2Q). 같은 페이지에 셀/바이사이드 스몰미팅 Q&A(`SmallMeeting{YYYY}q{1\|2}_QA_{sell\|buy}_j.pdf`, 연 2회, 라벨은 달력 반기)·사업설명회·경영방침 설명회. 有報·半期 `/financial/sr.html`, 統合報告書 `/financial/ar.html`(합본 10MB+ → 장별 `ir{YYYY}_{0-4}.pdf` 사용), 커버 증권사 `/stock/analyst.html`, IR 뉴스 RSS `/invest-j/news/rss.php`(適時開示 PDF 링크 포함 → 2년 타임라인 1회 파싱, §3-1). 최근 2년 logmi transcript 없음(회사 스크립트판이 대체). Shared Research 미커버 |
+| note | 5243 | (IR PDF는 xj-storage 호스팅) | IR PDF는 xj-storage `contents.xj-storage.jp/xcontents/AS05592/…`(§3-1c). 회사 IR 블로그 `note.com/note_ir`에 Q&A·월차 리포트·설명회 정리가 올라오므로 먼저 본다. Shared Research 리포트는 있으나 본문은 로그인 뒤(2026-12 확인, 임베드 경로는 egress 차단으로 미시험). 株予報·Minkabu 애널리스트 0 |
+| PR TIMES | 3922 | prtimes.co.jp | `/ir/material.html`은 스크립트 렌더(fetch하면 빈 페이지), `library.html`에는 최신 FY 섹션이 없음. TDnet 미러 `fs2.magicalir.net/tdnet/{YYYY}/3922/*.pdf`·`finance.stockweather.co.jp`(dispPDF)가 텍스트 소스로 동작. 회사가 매 분기 편집된 Q&A 전문을 prtimes.jp 보도자료 + TDnet으로 공개 → logmi 불필요(logmi는 2018~19만). 株予報·Minkabu 애널리스트 0 |
+| MonotaRO | 3064 | corp.monotaro.com | S3/CloudFront 정적 사이트(디렉터리 경로는 `index.html`을 붙여야 함, §3-1). 설명회 자료·Q&A·동영상 `/ir/event/event_01.html`(서버렌더, curl 파싱), 決算短信 `/ir/library/library_02.html`, 有報 `library_03`, 기타(事業概要·会社案内) `library_08`, 統合報告書 `library_11`. ★TDnet 전량 피드 JSON `/js/json/ir_release.json`(2006~, NO·DATE·TITLE·LINK) — 月次業績 PDF는 이 피드에만 있음. PDF 클라우드 curl 200. Q&A는 2Q·4Q만 게시(1Q·3Q 없음). 월차 개시는 2026년 12월분(2027-01-12)으로 종료 공지 |

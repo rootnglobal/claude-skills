@@ -1,6 +1,6 @@
 ---
 name: investment-note
-version: 261210b
+version: 261217
 description: "종목 Investment Note(Excel 1개): 1페이지 국문 요약 + 연간·분기 모델(과거 3년+향후 3년), 세그먼트 세분화·P×Q·손익분기·민감도 계산, 경쟁사·supply chain, 컨센 대비 FY1·FY2 Bear/Base/Bull 업/다운사이드. Drive·로컬·공시·컨센 자료 종합. 트리거: investment note, 투자 노트/메모, 종목 분석 노트, 리서치 노트, 재무모델+노트, back of napkin."
 ---
 
@@ -169,7 +169,7 @@ Drive에서 (1)(2)를 먼저 찾고, 있으면 그것을 컨센 기준으로 쓰
   본문(판단 변경 조건 블록)에 반영됐는가.
 
 ## 7. 전달
-- `present_files`로 **Excel 공유**(Word를 만든 경우 함께), 요약은 간결하게.
+- `present_files`로 **Excel 공유**(Word를 만든 경우 함께). 채팅 보고는 '투자요약' 시트의 FY1·FY2 컨센 대비 up/down %, 한 줄 thesis, 판단 변경 조건 1개만 옮긴다(작업 과정 나열 금지).
 - 불일치·한계(주식수 변동, 세그먼트 분기분할 추정, 저신뢰 항목 등) 투명하게 고지.
 - 분기 자동 업데이트가 유용하면 스케줄링 제안.
 - **Drive 업로드**(우선순위: 파일 참조 > 방법 D > md 요지+carry-over, 상세는 공통규칙 §9): 커넥터 `create_file`이 파일 참조(`sha256:<hex>:<절대경로>`)를 받는 환경이면
