@@ -118,7 +118,7 @@
 - 검토 대상: 새로 확인된 소스·URL·기술적 우회법, 반복된 실패 패턴, 사용자가 수동으로 고친 부분.
 - 스킬 수정은 SSOT repo(`rootnglobal/claude-skills-2`)에서만 한다. 설치된 플러그인 사본·업로드본은 고치지 않는다.
 - 업무 데스크톱 Claude Code: master 직접 push(CLAUDE.md 검증 절차).
-- 그 밖의 세션(클라우드·모바일·Cowork)에서 repo push 권한을 얻을 수 있으면: `claude/<주제>` 브랜치 → master 대상 PR. master 직접 push 금지(pre-commit 훅의 내부 식별자 검사가 데스크톱에만 있고 pr-check가 그 역할을 대신함), 병합은 사용자가 pr-check 통과 확인 후. 커밋 전 `git config core.hooksPath .githooks`, check_skills·CLAUDE.md 식별자 grep 통과, 지시된 부분만 수정·version·CHANGELOG는 skill-authoring 규칙대로.
+- 그 밖의 세션(클라우드·모바일·Cowork)에서 repo push 권한을 얻을 수 있으면: `claude/<주제>` 브랜치 → master 대상 PR. master 직접 push 금지(pre-commit 훅의 내부 식별자 검사가 데스크톱에만 있고 pr-check가 그 역할을 대신함), 병합은 업무 데스크톱 Claude Code가 pr-check 통과·충돌 없음·미해결 리뷰 없음을 확인한 뒤 한다(사용자 결정 2026-12-21). 커밋 전 `git config core.hooksPath .githooks`, check_skills·CLAUDE.md 식별자 grep 통과, 지시된 부분만 수정·version·CHANGELOG는 skill-authoring 규칙대로.
 - push 권한을 얻을 수 없는 세션은 수정 지시 txt를 Drive `Skill/` 폴더에 남긴다(무엇을·왜·어느 섹션). 데스크톱 세션이 모아서 일괄 처리한다.
 - 개선점이 없으면 "스킬 업데이트 없음" 한 줄로 종료한다.
 
