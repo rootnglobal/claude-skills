@@ -1,6 +1,6 @@
 ---
 name: ir-webform
-version: 261217
+version: 261221
 description: "한·일·중·미 상장사 IR 문의 웹폼을 찾아 Claude in Chrome으로 IR 미팅 요청을 작성·제출하는 스킬(확인 화면 대조 후 기본 제출). 공개 IR 이메일이 없고 웹폼만 있으면 되묻지 말고 바로 실행. 트리거: 웹폼, 폼 작성, 문의 양식, 컨택 폼, contact form, IR 문의, 투자자 문의."
 ---
 
@@ -74,7 +74,7 @@ IR 캘린더(IR 일정·決算発表予定日·earnings date)에서 **다음 결
 1. 부모 DOM에서 `document.querySelectorAll('iframe')`의 `.src`로 폼 iframe URL을 확인한다. `javascript_tool` 반환값에 쿼리스트링이 들어가면 `[BLOCKED: Cookie/query string data]`로 막히므로 `src.split('?')[0]`만 반환해 확인하고,
 2. 이동은 JS 안에서 `location.href = iframe.src`로 처리해 **`src` URL을 top-level로 렌더한다** — 그러면 same-origin이 되어 JS로 필드 조작이 가능하다.
 3. `javascript_tool`로 `input,textarea,select`를 열거하고 `label[for=id]`로 라벨을 매핑해 각 필드의 name/id를 파악한다(필드 name이 `<siteid>_<fieldid>pi_...` 형태로 난독화되어 있어 라벨 매핑이 필수).
-4. 값 설정 후 **반드시 `input`·`change`·`blur` 이벤트를 dispatch**해야 마케팅 플랫폼 검증이 입력을 인식한다(값만 대입하면 검증 실패로 제출이 막힌다).
+4. 값 설정 후 **`input`·`change`·`blur` 이벤트를 dispatch**해야 마케팅 플랫폼 검증이 입력을 인식한다(값만 대입하면 검증 실패로 제출이 막힌다).
 5. 제출도 이 top-level 폼에서 (사용자가) 하면 동일 엔드포인트로 전송되므로 임베드 페이지로 되돌아갈 필요가 없다.
 
 ### Step 3: 발신자 정보 필드 채우기
@@ -254,7 +254,7 @@ Best regards,
 
 1. **제출**: 확인 화면(確認)이 있으면 표시된 내용을 입력값과 대조한 뒤 送信한다.
    - **자동번역 주의**: `document.documentElement.className`에 `translated-ltr`/`translated-rtl`이 있으면 Chrome 자동번역 상태다. 이때 `get_page_text` 결과(번역문 — 영어 파트까지 오역될 수 있음)로 대조하지 말고 원본 값으로 대조한다: `input/textarea.value`, 확인 화면이 텍스트만 보여주는 React 폼은 해당 요소의 `__reactProps*` `.children`.
-   - 확인 화면이 없으면 Step 3의 전 필드 재검증 후 제출한다. 완료 페이지 URL·문구(예: 「お問い合わせを承りました」)로 성공을 검증한다.
+   - 확인 화면이 없으면 Step 3의 전 필드 재검증 후 제출한다(제출은 되돌릴 수 없어 이 재검증은 생략하지 않는다). 완료 페이지 URL·문구(예: 「お問い合わせを承りました」)로 성공을 검증한다.
    - **제출 후 무응답**: 送信/Submit 클릭 뒤 스크린샷·`get_page_text`가 계속 타임아웃되면 다시 클릭하지 않는다(중복 제출 위험). 2번 자동응답을 확인하고, 없으면 '전송 여부 미확인'으로 보고하고 탭을 열어 둬 사용자가 확인하게 한다.
 2. **자동응답 확인**: 제출 후 Gmail에서 대상 회사 도메인의 자동응답(受付完了 등)을 검색한다. 자동응답에 IR 이메일 주소가 노출되면 follow-up용으로 보고한다.
 3. 사용자에게 다음을 보고한다:
@@ -308,12 +308,6 @@ Best regards,
 - **재사용**: 계정은 다른 IR One 사용 기업에도 쓰인다 → 2회차부터는 로그인 상태를 먼저 확인하고 바로 (4)단계.
 - **보고**: '가입 대기(사용자 입력 필요: 비밀번호·약관)' 상태로 명시한다. 실패가 아니므로 'n건 실패'로 세지 않는다.
 
-## 참조: 검증 사례 (2026-11, 공통 규칙 §7 예외 — 실존 URL)
+## 참조: 검증 사례
 
-| 회사(코드) | 폼 URL | 특징 |
-|---|---|---|
-| Trial Holdings (141A) | https://trial-holdings.inc/contact/ir/ | Next.js. 확인 `/contact/ir/confirm/` → 완료 `/contact/complete/`. JS setter 금지(렌더러 멈춤) → `form_input`. tel maxLength 13·예시 00-0000-0000 → 국내형 하이픈. 자동응답 메일 있음 |
-| Seria (2782) | https://seria-otoiawase-form.spiral-site.com/corp_ir | SPIRAL 폼, 入力→確認→完了, 필드 f01~f07 + 동의 체크. 회사 사이트는 WebFetch client_error → Chrome으로 진입. 자동응답 메일 있음 |
-| Japan Tobacco (2914) | https://www.jt.com/inquiries/media_investors/input.html | 영어 전용·본문 500자 → 영어 압축본. invisible reCAPTCHA, input → check.html → complete. 2026-11-24 Submit 후 check.html에서 페이지가 멈춰 완료 미확인(재제출하지 않음) |
-| DOWA Holdings (5714) | https://hd.dowa.co.jp/ja/contact/contact1/form.html (SPIRAL iframe → top-level https://dowa-dhd-kikaku.spiral-site.com/) | 필드 f01 氏名 / f02 フリガナ / f03 메일(+f03:reenter) / f04 문의내용 / f05 회사명 / f06 부서 / f07 직책 / f08 전화(예시 0312345678, 숫자만 — 휴대폰 국내형·+82 거부, 대표번호 10자리로 통과) / f09~f012 주소(선택). 동의 체크박스 없음. reCAPTCHA v2 체크박스 → 사용자 처리. 「IR全般に関するお問い合わせ」 링크가 일반 문의폼(contact1)으로 연결 |
-| NITTOKU (6145) | https://nittoku.co.jp/contact/ir-agreement/ → (同意する 링크) https://nittoku.co.jp/contact/ir/ | MW WP Form. 동의 페이지는 단순 링크라 /contact/ir/로 직접 진입 가능. 필드: company_name·company_ruby(会社名 입력 시 フリガナ 필수, 전각)·department·last/first_name·last/first_ruby(전각 カナ)·tel1~3·email·re_email·inquiry_body(제목 필드 없음 → 본문 첫 줄에 件名). 확인 /contact/ir-confirm/(hidden input에 원본값 — 자동번역 무관 대조) → 완료 /contact/ir-thanks/. Chrome 자동번역 상태의 동의 페이지에서 javascript_tool이 CDP 45초 타임아웃(렌더러 멈춤) 1회 → 새 탭+form_input으로 정상 |
+같은 회사·같은 폼 플랫폼(SPIRAL·MW WP Form·Next.js 등)을 다시 만나면 `references/verified_cases.md`(2026-11, 공통 규칙 §7 예외 — 실존 URL)에서 해당 행을 찾아 읽는다.
