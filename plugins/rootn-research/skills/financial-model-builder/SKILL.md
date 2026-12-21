@@ -6,7 +6,7 @@ description: "Bloomberg Excel 템플릿 위에 종목 financial model을 만드�
 
 # Financial Model Builder
 
-> **공통 규칙**: 작업 시작 전 `_shared/common-rules.md`(로컬 실행 시 스킬 폴더 기준 `../_shared/common-rules.md`)를 읽고 전 구간에 적용한다 — fail-fast, 자동진행/사전확인, ASCII 파일명, 드라이브 3점 검증, 신뢰도 표기, 수집기간 기본 2년. 그리고 **태스크 완료 후 스킬 피드백 루프(§12)**: 최종 산출물 전달 직후(태스크 단위 1회) 새로 확인된 소스·URL·우회법, 반복된 실패 패턴, 사용자가 수동으로 고친 부분을 점검한다. 개선점이 있으면 수정 지시 txt를 Drive `Skill/` 폴더에 남긴다(SKILL.md 수정은 업무 데스크톱 Claude Code만 SSOT repo claude-skills-2에서 한다). 없으면 "스킬 업데이트 없음" 한 줄로 종료한다.
+> **공통 규칙**: 작업 시작 전 `_shared/common-rules.md`(로컬 실행 시 스킬 폴더 기준 `../_shared/common-rules.md`)를 읽고 전 구간에 적용한다 — fail-fast, 자동진행/사전확인, ASCII 파일명, 드라이브 3점 검증, 신뢰도 표기, 수집기간 기본 2년. 그리고 **태스크 완료 후 스킬 피드백 루프(§12)**: 최종 산출물 전달 직후(태스크 단위 1회) 새로 확인된 소스·URL·우회법, 반복된 실패 패턴, 사용자가 수동으로 고친 부분을 점검한다. 개선점이 있으면 수정 지시 txt를 Drive `Skill/` 폴더에 남긴다(SKILL.md 수정은 업무 데스크톱 Claude Code만 SSOT repo claude-skills-2에서 한다). 없으면 "스킬 업데이트 없음" 한 줄로 종료한다. 추가로 읽을 공통 파일: 수집·다운로드·Drive 업로드 단계 전에 `_shared/collect-upload.md`, 판정·노출 분석 단계 전에 `_shared/judgment-checks.md`.
 
 
 ## 이 스킬이 답하려는 질문
@@ -116,7 +116,7 @@ bridge와 growth-delta는 **하드코딩이 아니라 Excel 수식**으로 깐�
 
 ### 6. 저장 + 검증
 - 모델과 메모를 Drive `Model/` 폴더에 저장한다 (파일명: `[티커]_[종목명]_Model_v[YYMMDD].xlsx`).
-  - 업로드 경로·base64 한도(≲30KB)·md5·`testzip` 검증은 공통 규칙 §9를 따른다. 모델 xlsx는 보통 한도를 넘으므로 방법 D 또는 동기화 폴더/수동 업로드(실패 항목 flag). 메모(.md)는 base64 대신 `textContent`로 `Model/`에 올린다.
+  - 업로드 경로·base64 한도(≲30KB)·md5·`testzip` 검증은 `_shared/collect-upload.md` §9를 따른다. 모델 xlsx는 보통 한도를 넘으므로 방법 D 또는 동기화 폴더/수동 업로드(실패 항목 flag). 메모(.md)는 base64 대신 `textContent`로 `Model/`에 올린다.
 - **검증**: segment 합계 = 전사 매출 일치, bridge 합계 = 실제 ΔRevenue 일치, 출처 없는 셀 0개. 불일치는 메모에 명시한다.
   - Sheets 운영모델은 검산 탭 표준 목록·切捨 허용오차(n−1)·동결 스냅샷 재현을 `references/sheet-model-ledger.md` §2로 돌린다.
 
@@ -131,7 +131,7 @@ bridge와 growth-delta는 **하드코딩이 아니라 Excel 수식**으로 깐�
 - **분기 nowcast 모드**(사용자가 특정 분기를 강조할 때): 회사가 1H 가이던스를 공시하면 `내재 Q2 = 1H − Q1 실적`을 기준선으로 두고, 세그먼트별 `Q1 실적 → 드라이버별 QoQ Δ(Bear/Base/Bull) → Q2E` 브리지 시트를 만든다. 각 Δ 옆에 근거(회사 Q&A·무역통계·피어·대만 월매출)와 tier를 달고, 시나리오 선택 셀 하나로 Quarterly→Annual→Segment가 연동되게 한다. 비교열: 회사 내재 / 컨센(1H 컨센−Q1 포함) / 셀사이드 / 전년.
 - **IR 미팅 연계 모드**(사용자가 미팅 전에 모델을 요청할 때): 회사 서면 사전 답변·설명회 Q&A는 tier 1(회사)로 Inputs 근거에 직접 인용한다. 모델 빌드 중 공시로 알 수 없고 가정 영향이 큰 변수만 `Questions` 시트(=Key_Unknowns)에 적는다 — 컬럼: IR 질문 번호, 질문(KO/JA), 모델 영향(어느 셀), 영향 규모, 콜 시트 중복 여부. 이 시트를 `ir-question-prep`에 넘긴다. 콜 시트가 이미 있으면 별도 시간 블록을 만들지 말고 "M. 모델 가정 확인 — 해당 번호 답변 직후 끼워서" 표로 넣는다(끼울 곳 번호 표기, 숫자 질문은 2단 구조). 예: 매출유형별 GP, 자사/타사 제품 비중, RPO 증가, 실효세율(검증 사례 3040).
 - **xlsx 텍스트 셀은 '='로 시작하지 않게**: openpyxl은 '='로 시작하는 문자열을 수식으로 저장해 메모·노트 셀이 #VALUE!가 된다. 노트에 산식을 적을 때는 '산식: =A+B'처럼 앞에 설명어를 붙인다(빌드 스크립트 공통, 검증 사례 3040).
-- e-Stat 品別国別表 중복 계상(ALL vs 税関別)은 §2 일본 선행지표 소스, Drive 업로드 한도는 위 저장 항목·공통 규칙 §9로 통합.
+- e-Stat 品別国別表 중복 계상(ALL vs 税関別)은 §2 일본 선행지표 소스, Drive 업로드 한도는 위 저장 항목·`_shared/collect-upload.md` §9로 통합.
 
 ## 산출물 요약
 1. **Excel 모델** — 위 7개 탭, 라이브 수식, 셀별 출처

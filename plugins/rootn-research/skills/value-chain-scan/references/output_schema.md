@@ -51,11 +51,11 @@ source_id | 제목 | 발행처 | URL | 게시일 | 이벤트일 | 언어 | 페�
 - Progress: 종목·상태(완료/미완료)·사유·산출물 위치
 - Changes: 이전 롤업 대비 변화
 
-## 업로드 폴백 (공통 규칙 §9 경로를 쓸 수 없는 세션)
+## 업로드 폴백 (`_shared/collect-upload.md` §9 경로를 쓸 수 없는 세션)
 방법 D(drive_uploader)도, 커넥터 create_file 파일 참조(`sha256:<hex>:<절대경로>`)도 쓸 수 없을 때만 적용한다.
 - (a) 보고서: 인라인 스타일을 뺀 HTML을 Drive create_file(contentMimeType=text/html)로 올려 Google Doc으로 변환한다.
 - (b) xlsx: create_file로 빈 Google Sheet를 만들고, update_spreadsheet(addSheet)로 탭을 만든 뒤 update_values로 시트별 값·수식을 쓴다(USER_ENTERED). `=`로 시작하면 수식, 앞 apostrophe는 텍스트 — `+`·`-`로 시작하는 문자열과 `YYYY-MM` 문자열에는 apostrophe를 붙인다(안 붙이면 수식·날짜로 바뀌어 값이 틀어진다).
 - (c) 수식 셀 2~3개를 get_spreadsheet로 읽어 원본 xlsx 계산값과 대조한다.
 - (d) 대용량 원자료 탭은 수식이 참조하는 행만 올리고 탭 안에 '전체 원자료는 채팅 xlsx'라고 적는다.
 - (e) 원본 .xlsx·.docx는 채팅 파일로도 함께 전달하고, Drive 원형 업로드는 미완료로 보고한다.
-- 인라인 base64를 모델이 직접 전사하지 않는다(공통 규칙 §9 — 30KB 이상에서 전사 오류 실측).
+- 인라인 base64를 모델이 직접 전사하지 않는다(`_shared/collect-upload.md` §9 — 30KB 이상에서 전사 오류 실측).

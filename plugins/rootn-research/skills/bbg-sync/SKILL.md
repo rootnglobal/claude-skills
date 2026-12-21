@@ -6,7 +6,7 @@ description: "블룸버그 PC 인박스(C:\\Bloomberg_Inbox\\)의 Bloomberg 산�
 
 # bbg-sync — Bloomberg_Inbox → Drive 인제스트
 
-> **공통 규칙**: `_shared/common-rules.md` 적용 — fail-fast, ASCII 파일명, 드라이브 3점 검증.
+> **공통 규칙**: `_shared/common-rules.md` 적용 — fail-fast, ASCII 파일명, 드라이브 3점 검증. 추가로 읽을 공통 파일: 수집·다운로드·Drive 업로드 단계 전에 `_shared/collect-upload.md`.
 > 아키텍처 전제: 클라우드 Claude는 Bloomberg 터미널·엑셀을 원격 조작할 수 없다. 자동화 경계선은
 > **"블룸버그 PC의 지정 폴더에 파일이 떨어진 이후"**부터다. 파일을 떨어뜨리는 장치(Layer 1)는
 > `scripts/bbg_dump.py` + 수동 다운로드이고, 이 스킬은 떨어진 파일을 집어가는 장치(Layer 2)다.

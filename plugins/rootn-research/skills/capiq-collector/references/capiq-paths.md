@@ -113,7 +113,7 @@
   4) intake 원본은 아카이브로 두거나 사용자 확인 후 정리.
 - **클라우드 세션(device_bash 없음)**: `device_request_folder_access`로 `C:\Users\user\Desktop\Drive` 연결 → `device_commit_files`
   (/mnt/user-data/outputs → `_<종목>_intake_<yymmdd>\`) → 위 2)~3)과 같다. 폴더 접근 요청이 auto mode 분류기에 1회 거부되면
-  사용자가 채팅으로 허용 의사를 밝힌 뒤 재요청한다(승인 조건·실측은 common-rules §9). 2026-11-27 SWCC: 20건·약 135MB 1회 호출, 전건 용량 일치.
+  사용자가 채팅으로 허용 의사를 밝힌 뒤 재요청한다(승인 조건·실측은 `_shared/collect-upload.md` §9). 2026-11-27 SWCC: 20건·약 135MB 1회 호출, 전건 용량 일치.
   다운로드 폴더와 미러를 둘 다 연결했으면 `device_bash`로 다운로드분을 `_<종목>_intake_<yymmdd>\`에 `cp`한 뒤 위 2)~3)과 같다(2026-12 2914: 16건 용량 일치).
 - **캐논 folderId 확보(문서에 ID 직접 기재 금지)**:
   - `Investment Research` 루트 = Drive `Investment Research/_config/drive_folders.txt`의 `investment_research` 값.
@@ -170,7 +170,7 @@
 - Chrome 기본 다운로드폴더 ≠ Drive 미러(§5). 실제 미러 `C:\Users\user\Desktop\Drive` 사용.
 - `copy_file`는 title 미지정 시 "Copy of" 접두사 → 반드시 title 지정(§5). 삭제 도구 없음(§7).
 - 프리즈 시 섹션 URL 재navigate.
-- `Desktop\Drive` 미러에 `cp`한 파일은 수십 초 뒤 nlink=2(하드링크)가 되어 `device_stage_files`가 'file is hardlinked'로 거부한다 → 컨테이너로 가져올 파일(텍스트 변환본 등)은 미러가 아니라 다운로드 폴더에 python으로 새로 써서 스테이징한다(2026-12, common-rules §9).
+- `Desktop\Drive` 미러에 `cp`한 파일은 수십 초 뒤 nlink=2(하드링크)가 되어 `device_stage_files`가 'file is hardlinked'로 거부한다 → 컨테이너로 가져올 파일(텍스트 변환본 등)은 미러가 아니라 다운로드 폴더에 python으로 새로 써서 스테이징한다(2026-12, `_shared/collect-upload.md` §9).
 - `javascript_tool` 반환은 약 1,500자에서 잘린다. 반환값에 쿼리스트링 포함 URL(`location.href`·링크 href·`docviewer?mid=` 등)이나 'n=' 같은 문자열이
   들어가면 결과 전체가 `[BLOCKED: Cookie/query string data]`로 막힌다 → 짧은 필드의 JSON 배열로 나눠 반환하고 URL은 반환하지 않는다(2026-11-27 5857·5805).
 

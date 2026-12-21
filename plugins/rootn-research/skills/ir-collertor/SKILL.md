@@ -6,7 +6,7 @@ description: "종목명·티커로 최근 2년 IR 자료(실적발표·사업보
 
 # IR 자료 수집 스킬 (IR Collector)
 
-> **공통 규칙**: 작업 시작 전 `_shared/common-rules.md`(로컬 실행 시 스킬 폴더 기준 `../_shared/common-rules.md`)를 읽고 전 구간에 적용한다 — fail-fast, 자동진행/사전확인, ASCII 파일명, 드라이브 3점 검증, 신뢰도 표기, 수집기간 기본 2년. 그리고 **태스크 완료 후 스킬 피드백 루프(§12)**: 최종 산출물 전달 직후(태스크 단위 1회) 새로 확인된 소스·URL·우회법, 반복된 실패 패턴, 사용자가 수동으로 고친 부분을 점검한다. 개선점이 있으면 수정 지시 txt를 Drive `Skill/` 폴더에 남긴다(SKILL.md 수정은 업무 데스크톱 Claude Code만 SSOT repo claude-skills-2에서 한다). 없으면 "스킬 업데이트 없음" 한 줄로 종료한다.
+> **공통 규칙**: 작업 시작 전 `_shared/common-rules.md`(로컬 실행 시 스킬 폴더 기준 `../_shared/common-rules.md`)를 읽고 전 구간에 적용한다 — fail-fast, 자동진행/사전확인, ASCII 파일명, 드라이브 3점 검증, 신뢰도 표기, 수집기간 기본 2년. 그리고 **태스크 완료 후 스킬 피드백 루프(§12)**: 최종 산출물 전달 직후(태스크 단위 1회) 새로 확인된 소스·URL·우회법, 반복된 실패 패턴, 사용자가 수동으로 고친 부분을 점검한다. 개선점이 있으면 수정 지시 txt를 Drive `Skill/` 폴더에 남긴다(SKILL.md 수정은 업무 데스크톱 Claude Code만 SSOT repo claude-skills-2에서 한다). 없으면 "스킬 업데이트 없음" 한 줄로 종료한다. 추가로 읽을 공통 파일: 수집·다운로드·Drive 업로드 단계 전에 `_shared/collect-upload.md`.
 
  
 종목명 또는 티커를 받아 최근 2년간의 IR 자료를 검색·수집하고 구글 드라이브에 정리하는 워크플로우.
@@ -142,7 +142,7 @@ PDF/PPT/Excel 다운로드 링크 수집
 
 ### 2-5. 공시 타임라인 — 일본 EDINET 대량보유 스캔
 
-일본 종목은 기본 수집에 **최근 3~4개월 대량보유 스캔**을 포함한다(EDINET API v2 `documents.json?date=YYYY-MM-DD&type=2`, 일 1콜 → 120콜 내외; 구독키는 공통 규칙 §9, 'RootN API Keys' key_name `EDINET_API_KEY`). 실측(2026-11, A사): 액티비스트의 신규 대량보유를 이 경로로만 발견.
+일본 종목은 기본 수집에 **최근 3~4개월 대량보유 스캔**을 포함한다(EDINET API v2 `documents.json?date=YYYY-MM-DD&type=2`, 일 1콜 → 120콜 내외; 구독키는 `_shared/collect-upload.md` §9, 'RootN API Keys' key_name `EDINET_API_KEY`). 실측(2026-11, A사): 액티비스트의 신규 대량보유를 이 경로로만 발견.
 - **효율 경로**: 120일 일별 스캔 전에 四季報オンライン 종목 페이지(비로그인도 표시)의 '大量保有速報' 제출일 목록을 먼저 보고, 그 날짜만 `documents.json`(type=2)로 조회 → `issuerEdinetCode` 필터 → PDF 추출(아래). 실측(A사, 2026-12): 5콜로 대량보유 보고 5건 확보. '速報' 목록에 없는 제출은 놓칠 수 있으므로 이 경로만 썼으면 보고에 '스캔 범위 제한(速報 일자만)'을 적는다.
 - `documents.json` 결과의 `secCode`는 null일 수 있다 → `(x.get('secCode') or '')`로 처리한다(None.startswith 오류 실측, 2026-12).
 - 대량보유보고서·変更報告書의 `secCode`는 **제출자** 기준이라 대상회사 코드로는 안 잡힌다 → `issuerEdinetCode == 대상회사 EDINET 코드`로 필터한다.
@@ -161,9 +161,9 @@ PDF/PPT/Excel 다운로드 링크 수집
    - Chrome에서 PDF/PPT/Excel 링크를 직접 navigate하여 다운로드
    - 다운로드된 파일은 `~/Downloads/` 디렉토리에서 확인 후 작업 폴더로 이동
  
-2. **same-origin `fetch → blob`** (공통 규칙 §9 — curl/wget보다 우선)
+2. **same-origin `fetch → blob`** (`_shared/collect-upload.md` §9 — curl/wget보다 우선)
    - 페이지 컨텍스트에서 javascript_tool로 fetch 후 blob 저장. curl/wget은 차단이 잦아 보조로만.
-   <!-- TODO(260710): collection-mechanics 참고문서(로컬 최신본에만 존재) 원문 미확보 — 공통 규칙 §9로 갈음. 원문 확보 시 references 폴더에 추가. -->
+   <!-- TODO(260710): collection-mechanics 참고문서(로컬 최신본에만 존재) 원문 미확보 — `_shared/collect-upload.md` §9로 갈음. 원문 확보 시 references 폴더에 추가. -->
    - 주의: 이 방법은 WebFetch와 같은 제한이 적용될 수 있음
    - 직접 PDF 링크(예: 증권사 리포트 PDF)에 대해서만 시도
    - 새 사이트에서는 첫 1건만 저장되고 나머지가 Chrome의 '여러 파일 다운로드' 차단에 막힐 수 있다(검증 사례 2026-12 tioj.or.jp: 4건 중 1건) → 아래 2-1로 넘어간다.
@@ -173,7 +173,7 @@ PDF/PPT/Excel 다운로드 링크 수집
    - 받은 뒤 `head -c4`가 `%PDF`인지 확인한다(HTML 오류 페이지 걸러내기).
  
 3. **다운로드 불가 시 → 링크 수집**
-   - '수집 불가'로 판단하기 전에 공통 규칙 §1 수집 경로 우선순위(웹 서비스는 Chrome까지, 화면 조작은 데스크톱 앱 전용)를 확인하고, 다운로드 불가 표에 화면 조작 가능 여부를 적는다.
+   - '수집 불가'로 판단하기 전에 `_shared/collect-upload.md` §1 수집 경로 우선순위(웹 서비스는 Chrome까지, 화면 조작은 데스크톱 앱 전용)를 확인하고, 다운로드 불가 표에 화면 조작 가능 여부를 적는다.
    - 로그인 필요, CAPTCHA, 동적 페이지 등으로 다운로드 불가한 경우
    - `ir_links.txt` 파일에 링크와 설명을 정리
  
@@ -275,8 +275,8 @@ Google Drive의 네이티브 파일 선택 대화상자는 자동화가 제한�
    (클라우드/헤드리스는 python3 로 실행. token.json 있으면 무인 동작.)
 3. 출력의 size [OK] md5 [OK] 로 3점 검증. FAIL이면 --name-suffix 로 재업로드.
 - 장점: 대용량(수 MB) OK, base64 인라인 한계·네이티브 피커 문제 없음, md5 무손실 검증.
-- 참고: Drive 커넥터 create_file 인라인 base64 한도·검증은 공통 규칙 §9(≲30KB, md5·testzip)를 따른다.
-- 약 3.1MB 초과 PDF를 커넥터로 올려야 하면 공통 규칙 §9 대용량 PDF 폴백(재압축 → 페이지 분할 → 텍스트+원본 URL)을 따른다.
+- 참고: Drive 커넥터 create_file 인라인 base64 한도·검증은 `_shared/collect-upload.md` §9(≲30KB, md5·testzip)를 따른다.
+- 약 3.1MB 초과 PDF를 커넥터로 올려야 하면 `_shared/collect-upload.md` §9 대용량 PDF 폴백(재압축 → 페이지 분할 → 텍스트+원본 URL)을 따른다.
 ```
  
 **방법 A: Chrome 드래그 & 드롭 시뮬레이션** (⚠️ Google Drive에는 부적합)
