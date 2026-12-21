@@ -2,13 +2,13 @@
 // 실행: node gen_q_docx.js <ja|en|ko> <out.docx> [full|q|cs]   (같은 폴더의 q_data.json. full = 질문지 + (ko이고 callsheet.json이 있으면) 콜시트, q = 질문지만, cs = 콜시트만(ko 전용))
 // q_data.json 스키마(요약):
 //   meta: {date_ja, date_en, date_ko}  creator: 문서 작성자(선택)
-//   hide_top: Top 박스 생략(기본: 신형 표지(intro)면 생략, 구형이면 표시)  read_numbers_ja: true면 국문본 번호 옆에 일본어 읽기(「5の2」고노 니) — 번호를 일본어로 부르는 미팅만
+//   hide_top: Top 박스 생략(기본: 신형 표지(focus_items)면 생략, 구형이면 표시)  cover_header: true면 신형 표지에도 일시·회사명 줄과 intro 문단을 넣음(기본 생략 — 발송본 표지 1쪽 확보)  read_numbers_ja: true면 국문본 번호 옆에 일본어 읽기(「5の2」고노 니) — 번호를 일본어로 부르는 미팅만
 //   cover[lang]: {title, firm, footer, top_title, model_note,
-//     (신형 표지) intro, about_h, about_items[], focus_h, focus_lead2, focus_items[[항목, 내용('／'로 줄 나눔), 관련 Q]], guide_h, guide_items[]
+//     (신형 표지) intro(cover_header일 때만), about_h, about_items[], focus_h, focus_lead2, focus_items[[항목, 내용('／'로 줄 나눔), 관련 Q]], guide_h, guide_items[]
 //     (구형 표지) greet, purpose, focus_lead, focus[], guide}
 //   top: [{q:'Q1', ja, en, ko}] (선택)
 //   cats: [{ja, en, ko, note?: true | {ja,en,ko}, qs: [{id:'Q1', star?, ja, en, ko, ref_ja?, ..., subs?: [{id:'Q1-1', star?, ..., subs?: [{id:'Q1-1-1', star?, ...}]}]}]}]
-// callsheet.json(콜시트 요청 시만): {title, note, numbers?[[번호, 발음]](없으면 cats의 본문항으로 생성), num_note, groups[[그룹명, rows[[뜻, 일본어, 한글 발음]]]], chat[[일본어, 뜻]], words[[발음, 일본어, 뜻]]}
+// callsheet.json(콜시트를 만들 때): {title, groups[[그룹명, rows[[뜻, 일본어, 한글 발음]]]]} — note·numbers[[번호, 발음]]·num_note·chat·words는 선택이며 기본으로 넣지 않는다(SKILL.md §6 파일 C). 어절 정렬 시작 문단은 이 구현에 없다(_meta/harness_lessons 2026-12-15 참고).
 const fs = require('fs');
 const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, ShadingType,
   BorderStyle, AlignmentType, PageBreak, Footer, PageNumber, LevelFormat } = require('docx');
@@ -53,30 +53,40 @@ function tbl(header, rows, widths, boldCols = [2]) {
 let CS_END = -1;
 if (CS) {
   children.push(para(run(CS.title, { size: 28, bold: true }), { after: 100 }));
-  children.push(para(run(CS.note, { size: 19, color: '595959' }), { after: 160 }));
-  children.push(para(run('질문 번호 읽기', { bold: true, size: 22, color: '1F3864' }), { after: 60, keepNext: true }));
-  if (!CS.numbers) CS.numbers = D.cats.flatMap(c => c.qs.map(q => [q.id, reading(q.id)]));
-  const half = Math.ceil(CS.numbers.length / 2); const nr = []; for (let i = 0; i < half; i++) { const r = CS.numbers[i + half] || ['', '']; nr.push([CS.numbers[i][0], CS.numbers[i][1], r[0], r[1]]); }
-  children.push(tbl(['번호', '발음', '번호', '발음'], nr, [1800, 3019, 1800, 3019], [1, 3]));
-  children.push(para(run(CS.num_note, { size: 19 }), { before: 60, after: 160 }));
-  CS.groups.forEach(([g, rows]) => { children.push(para(run('말하기 — ' + g, { bold: true, size: 22, color: '1F3864' }), { before: 120, after: 60, keepNext: true }));
+  // 2026-12-15 사용자 지시: 읽는 법(note)·번호 읽기표(numbers)·채팅 붙여넣기(chat)·단어 섹션(words)은 기본으로 넣지 않는다 — 입력에 명시했을 때만 그린다.
+  if (CS.note) children.push(para(run(CS.note, { size: 19, color: '595959' }), { after: 160 }));
+  if (Array.isArray(CS.numbers) && CS.numbers.length) {
+    children.push(para(run('질문 번호 읽기', { bold: true, size: 22, color: '1F3864' }), { after: 60, keepNext: true }));
+    const half = Math.ceil(CS.numbers.length / 2); const nr = []; for (let i = 0; i < half; i++) { const r = CS.numbers[i + half] || ['', '']; nr.push([CS.numbers[i][0], CS.numbers[i][1], r[0], r[1]]); }
+    children.push(tbl(['번호', '발음', '번호', '발음'], nr, [1800, 3019, 1800, 3019], [1, 3]));
+    if (CS.num_note) children.push(para(run(CS.num_note, { size: 19 }), { before: 60, after: 160 }));
+  }
+  (CS.groups || []).forEach(([g, rows]) => { children.push(para(run('말하기 — ' + g, { bold: true, size: 22, color: '1F3864' }), { before: 120, after: 60, keepNext: true }));
     children.push(tbl(['뜻', '일본어', '한글 발음(그대로 읽기)'], rows, [2900, 3338, 3400])); });
-  children.push(para(run('채팅 붙여넣기 (복사해서 Zoom 채팅에)', { bold: true, size: 22, color: '1F3864' }), { before: 200, after: 60, keepNext: true }));
-  children.push(tbl(['일본어(복사용)', '뜻'], CS.chat, [5638, 4000], []));
-  children.push(para(run('답변에 자주 나올 단어', { bold: true, size: 22, color: '1F3864' }), { before: 200, after: 60, keepNext: true }));
-  children.push(tbl(['발음', '일본어', '뜻'], CS.words, [3600, 2800, 3238], [0]));
+  if (Array.isArray(CS.chat) && CS.chat.length) {
+    children.push(para(run('채팅 붙여넣기 (복사해서 Zoom 채팅에)', { bold: true, size: 22, color: '1F3864' }), { before: 200, after: 60, keepNext: true }));
+    children.push(tbl(['일본어(복사용)', '뜻'], CS.chat, [5638, 4000], []));
+  }
+  if (Array.isArray(CS.words) && CS.words.length) {
+    children.push(para(run('답변에 자주 나올 단어', { bold: true, size: 22, color: '1F3864' }), { before: 200, after: 60, keepNext: true }));
+    children.push(tbl(['발음', '일본어', '뜻'], CS.words, [3600, 2800, 3238], [0]));
+  }
   CS_END = children.length;
   children.push(new Paragraph({ children: [new PageBreak()] }));
 }
 // ---- cover ----
-children.push(para(run(C.title, { size: 32, bold: true }), { after: 160, line: 360 }));
+const NEWCOVER = !!(C.intro || C.focus_items);
+const HEADER = !NEWCOVER || D.cover_header === true;   // 신형 표지는 일시·회사명·인사 문단 없이 제목 → 본문(발송본 표지 1쪽)
+const rule = { bottom: { style: BorderStyle.SINGLE, size: 6, color: '1F3864', space: 8 } };
+children.push(para(run(C.title, { size: 32, bold: true }), HEADER ? { after: 160, line: 360 } : { after: 200, line: 360, border: rule }));
+if (HEADER) {
 children.push(para(run(lang === 'ja' ? D.meta.date_ja : (lang === 'ko' ? D.meta.date_ko : D.meta.date_en), { size: 22 }), { after: 60 }));
-children.push(para(run(C.firm, { size: 22 }), { after: 360,
-  border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: '1F3864', space: 8 } } }));
+children.push(para(run(C.firm, { size: 22 }), { after: 360, border: rule }));
+}
 const secHead = t => para(run(t, { bold: true, size: 23, color: '1F3864' }), { before: 220, after: 80, keepNext: true,
   border: { left: { style: BorderStyle.SINGLE, size: 24, color: '1F3864', space: 6 } } });
-if (C.intro) {
-  children.push(para(run(C.intro), { after: 120 }));
+if (NEWCOVER) {
+  if (HEADER && C.intro) children.push(para(run(C.intro), { after: 120 }));
   if (C.about_items) {
     children.push(secHead(C.about_h));
     C.about_items.forEach(g => children.push(para(run(g, { size: 20 }), { after: 60, line: 290, numbering: { reference: 'bul', level: 0 } })));
@@ -105,12 +115,12 @@ children.push(para(run(C.focus_lead, { bold: true }), { after: 80, keepNext: tru
 C.focus.forEach(f => children.push(para(run(f), { after: 60, numbering: { reference: 'focus', level: 0 } })));
 children.push(para(run(C.guide), { before: 200, after: 120 }));
 }
-const COVER_BREAK_AFTER_TOP = !!C.intro;
+const COVER_BREAK_AFTER_TOP = NEWCOVER;
 if (!COVER_BREAK_AFTER_TOP) children.push(new Paragraph({ children: [new PageBreak()] }));
 else children.push(para(run(''), { after: 120 }));
 
 // ---- top box ----
-const HIDE_TOP = D.hide_top ?? !!C.intro;
+const HIDE_TOP = D.hide_top ?? NEWCOVER;
 if (!HIDE_TOP && (D.top || []).length) {
 const topLines = [para(run(C.top_title, { bold: true, size: 24 }), { after: 100 })];
 D.top.forEach(t => topLines.push(para([run(STAR + ' ', { bold: true, color: 'C00000' }), run(t[lang], { bold: true }), run(lang === 'ja' ? '（' + t.q + '）' : ' (' + t.q + ')', { bold: true }), ...(READ ? [run('  ' + reading(t.q), { color: '7F7F7F' })] : [])], { after: 60 })));
