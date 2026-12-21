@@ -6,7 +6,7 @@ description: "S&P Capital IQ에서 Claude in Chrome으로 종목 자료를 수�
 
 # capiq-collector — S&P Capital IQ 자료 수집
 
-> **공통 규칙**: 작업 시작 전 `_shared/common-rules.md`를 읽고 전 구간에 적용한다 — fail-fast,
+> **공통 규칙**: 작업 시작 전 `_shared/common-rules.md`를 읽고 전 구간에 적용한다 — fail-fast, 추가로 읽을 공통 파일: 수집·다운로드·Drive 업로드 단계 전에 `_shared/collect-upload.md`.
 > 자동진행/사전확인, ASCII 파일명, 드라이브 3점 검증, 신뢰도 표기, 수집기간 기본 2년.
 > 태스크 완료 후 스킬 피드백 루프: 새로 확인된 CapIQ 경로·엘리먼트·우회법은
 > 수정 지시 txt로 Drive `Skill/` 폴더에 남긴다(`references/capiq-paths.md` 반영은
@@ -94,7 +94,7 @@ description: "S&P Capital IQ에서 Claude in Chrome으로 종목 자료를 수�
 - 표준 구조 `Investment Research/[영문명 (코드)]/{IR/transcripts/, 리서치/, 리서치/consensus/}`.
 - 공통 규칙의 3점 검증(새 파일명, id·수정시각·용량 확인, 내용·언어 재확인) 적용.
 - 기존 자료와 중복이면 재업로드하지 않고 스킵 목록에 기록.
-- 커넥터 `create_file`은 파일 참조(`sha256:...`) 방식으로 약 3MB까지(공통 규칙 §9). 그보다 큰 파일(예: 11MB PDF는 '참조 불가'로 거부)은 방법 D(`drive_uploader.py`) 또는 Drive 동기화 폴더 경유(`references/capiq-paths.md` §5).
+- 커넥터 `create_file`은 파일 참조(`sha256:...`) 방식으로 약 3MB까지(`_shared/collect-upload.md` §9). 그보다 큰 파일(예: 11MB PDF는 '참조 불가'로 거부)은 방법 D(`drive_uploader.py`) 또는 Drive 동기화 폴더 경유(`references/capiq-paths.md` §5).
 
 ## 3. fail-fast 규칙 (엄격 적용)
 

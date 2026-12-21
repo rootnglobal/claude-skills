@@ -6,7 +6,7 @@ description: "IR 미팅 녹취(Transync 앱에서 복사한 텍스트 붙여넣�
 
 # IR 미팅 녹취 정리 스킬 (미팅 후)
 
-> **공통 규칙**: 작업 시작 전 `_shared/common-rules.md`(로컬 실행 시 `../_shared/common-rules.md`)를 읽고 적용한다 — fail-fast, 자동진행/사전확인, §3 ASCII 파일명, §4 드라이브 3점 검증, §5 출처·확인 필요 표기, §9 파일 참조 업로드, §12 스킬 피드백 루프, §13 대용량 Drive 파일 처리.
+> **공통 규칙**: 작업 시작 전 `_shared/common-rules.md`(로컬 실행 시 `../_shared/common-rules.md`)를 읽고 적용한다 — fail-fast, 자동진행/사전확인, §3 ASCII 파일명, §4 드라이브 3점 검증, §5 출처·확인 필요 표기, §9 파일 참조 업로드, §12 스킬 피드백 루프, §13 대용량 Drive 파일 처리. 추가로 읽을 공통 파일: 수집·다운로드·Drive 업로드 단계 전에 `_shared/collect-upload.md`.
 
 역할 경계: 미팅 전 준비는 `ir-research-pipeline`·`ir-question-prep`, 일정 회신은 `ir-meeting-reply` 몫이다. 이 스킬은 **미팅이 끝난 뒤 녹취를 받아 정리**만 한다.
 
@@ -140,7 +140,7 @@ description: "IR 미팅 녹취(Transync 앱에서 복사한 텍스트 붙여넣�
 - 모델의 IR 질문 연결 시트(Key_Unknowns·IR_Map 등)에 'IR 답변 → 모델 반영' 열을 추가해 문항별 답변과 반영 여부를 남긴다.
 - 답변이 '비공개/미답'인 문항은 모델을 움직이지 않고, 다음 확인 이벤트(결산일 등)와 함께 판단 변경 조건으로 옮긴다.
 - 회사가 중기계획 목표를 하한으로 시사하면 Consolidated에 해당 연도 목표 열(회사 floor)과 모델 대비 열을 추가해 Base가 회사 목표에 기대는지 보이게 한다.
-- 재계산 오류 0을 확인한 뒤 새 버전(`_vN`)으로 올리고 직전 버전은 common-rules §4 '직전 버전 정리'대로 휴지통으로 옮긴다. 결과 수치(Base/Bear/Bull)는 노트 '모델 반영 포인트' 끝 1줄에 적는다.
+- 재계산 오류 0을 확인한 뒤 새 버전(`_vN`)으로 올리고 직전 버전은 `_shared/collect-upload.md` §4 '직전 버전 정리'대로 휴지통으로 옮긴다. 결과 수치(Base/Bear/Bull)는 노트 '모델 반영 포인트' 끝 1줄에 적는다.
 
 ## 보고(짧게)
 

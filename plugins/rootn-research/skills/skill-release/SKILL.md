@@ -11,7 +11,7 @@ description: "RootN 커스텀 스킬의 SSOT(Git repo) 관리·검증·배포 �
 ```
 claude-skills-2/                ← Git repo 루트 (데스크톱 로컬 clone)
 ├── _shared/
-│   └── common-rules.md         ← 공통 규칙 canonical (복제 금지, 참조만)
+│   └── common-rules.md         ← 공통 규칙 canonical (복제 금지, 참조만)  + collect-upload·audio-transcript·judgment-checks.md (단계별 분리본)
 ├── _meta/
 │   ├── check_skills.py         ← 검증기
 │   ├── uploaded_manifest.json  ← (legacy, 갱신 중단) 구 claude.ai 업로드본 해시
@@ -113,6 +113,7 @@ python3 _meta/check_skills.py --root skills/
 ```
 문제(✗)가 0이 될 때까지 고친다. 검사 항목: version 헤더, 깨진 참조,
 알려진 구버전 문구(drift 마커), 비표준 CC/발신 주소, 공통 규칙 참조 유무.
+- 릴리스 보고에는 스킬별 SKILL.md 크기 증감 1줄씩(check_skills.py '크기 증감' 출력, 10%↑는 △)을 넣고, master 반영 후 `--write-baseline`으로 `_meta/skill_sizes.json`을 갱신한다.
 - 문구·절차를 바꾼 스킬은 비교 근거(입력·결과 요지)가 커밋 또는 PR에 있는지 확인한다. 없으면 릴리스 노트에 '실행 근거 없음'으로 적는다.
 
 > 이 검증기는 CI 게이트와 **동일한 스크립트**다. 여기서 통과하면 배포 Action도 이 단계에서는 통과한다.

@@ -6,7 +6,7 @@ description: "IR 미팅 전 사전 질문지(Word) 작성 스킬: Drive·공시�
 
 # IR 사전 질문지 작성 스킬
 
-> **공통 규칙**: 작업 시작 전 `_shared/common-rules.md`(로컬 실행 시 스킬 폴더 기준 `../_shared/common-rules.md`)를 읽고 전 구간에 적용한다(태스크 완료 후 피드백 루프 §12 포함).
+> **공통 규칙**: 작업 시작 전 `_shared/common-rules.md`(로컬 실행 시 스킬 폴더 기준 `../_shared/common-rules.md`)를 읽고 전 구간에 적용한다(태스크 완료 후 피드백 루프 §12 포함). 추가로 읽을 공통 파일: 수집·다운로드·Drive 업로드 단계 전에 `_shared/collect-upload.md`.
 > **references 읽는 시점**: 각 절의 포인터 줄을 따른다. 상세 규칙은 모두 `references/`에 원문 그대로 있다(절 번호 유지).
 
 
@@ -133,7 +133,7 @@ description: "IR 미팅 전 사전 질문지(Word) 작성 스킬: Drive·공시�
 docx 스킬을 읽은 뒤 §0 산출물 개수대로 만든다. 파일을 만들기 전에 공통 규칙 §2대로 추가 입력(다른 AI 초안·메모)을 묻고, 그 사이 §1~§5는 계속 진행한다. 생성기는 `scripts/gen_q_docx.js`.
 → 파일 A1/A2/B(표지·focus 블록·진행 방식 고정문 포함)·미팅 직전 추가 질문·통역사용 버전·드라이브 업로드·번호 동결·재번호 치환 규칙은 `references/output_format.md` §6을 읽는다(파일을 만들 때마다).
 → 통역 없는 미팅이거나 사용자가 콜시트를 요청할 때만 `references/callsheet.md`(파일 C)를 읽는다.
-- 모든 파일은 드라이브 종목 폴더에 업로드한다(공통 규칙 §9). `_SENT_` 발송본이 생긴 뒤에는 번호를 재사용하지 않는다.
+- 모든 파일은 드라이브 종목 폴더에 업로드한다(`_shared/collect-upload.md` §9). `_SENT_` 발송본이 생긴 뒤에는 번호를 재사용하지 않는다.
 
 ## 7. 검증 & 전달
 기계 점검은 `python scripts/check_qsheet.py <A1.docx> <A2.docx> [--en A2-EN.docx] [--b B.docx]`로 돌린다(stdout 마지막 줄 = 요약 JSON): A1/A2(/A2-EN) 번호·★ 1:1, Top 박스 수 = 본문 bold 수, 뭉뚱그린 기간 표현, 본문항당 하위 질문 5개 초과, 옵션 나열(①②③④) 잔존, KO 파일의 대상국 문자(번호 읽기 제외, Qn-m-k 포함), docx 무결성(zip·문단 수 — 2026년 중 파일 손상 사례가 있어 남긴다). ✗가 있으면 고치고 다시 생성한다.
