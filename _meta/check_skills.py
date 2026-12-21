@@ -10,6 +10,7 @@ RootN 스킬 SSOT 검증기.
   3) 알려진 drift 마커 (구버전 문구)
   4) 스킬 간 파라미터 일치 (CC 주소, 핵심질문 개수, 수집 기간)
   4-1) 강조어 과다 경고(△, 실패 아님)
+  4-2) SKILL.md 크기 경고(△, 실패 아님)
   5) manifest 비교 → 재업로드 필요한 스킬 목록
 종료코드: 문제 있으면 1.
 """
@@ -32,6 +33,8 @@ SELF_DOMAINS = ("rootnwm.com", "rootnglobal.com")
 # 강조어 과다(경고만): 신모델은 강압 문구에 과잉 반응. 기준 8회 = 2026-12-04 분포(28개 중앙값 2, 상위 5개 8~14)
 EMPHASIS_RE = re.compile(r"CRITICAL|MUST|ALWAYS|반드시|절대")
 EMPHASIS_WARN_AT = 8
+# SKILL.md 크기(경고만): 규칙은 추가보다 삭제가 드물어 계속 커진다(Anthropic 2026-12-09). 기준 = 2026-12-15 29개 중 상위 7개가 넘는 선
+SIZE_WARN_LINES, SIZE_WARN_BYTES = 300, 30_000
 
 def frontmatter(txt):
     m = re.match(r"^---\n(.*?)\n---", txt, re.S)
@@ -71,6 +74,10 @@ def check(root, manifest_path=None):
         n_emph = len(EMPHASIS_RE.findall(txt))
         if n_emph >= EMPHASIS_WARN_AT:
             warnings.append(f"[{s}] 강조어(CRITICAL·MUST·ALWAYS·반드시·절대) {n_emph}회 — 안전·승인 규칙 외에는 조건·이유를 평이하게(CLAUDE.md 문구 변경 원칙)")
+        # 4-2) 크기 — 줄이거나 조건부 블록을 references/로 옮길 후보
+        n_lines, n_bytes = txt.count("\n") + 1, len(txt.encode("utf-8"))
+        if n_lines > SIZE_WARN_LINES or n_bytes > SIZE_WARN_BYTES:
+            warnings.append(f"[{s}] SKILL.md {n_lines}줄·{n_bytes // 1000}KB — 기준({SIZE_WARN_LINES}줄·{SIZE_WARN_BYTES // 1000}KB) 초과: 수정할 때 지울 규칙·중복부터 검토(common-rules §12)")
     # 5) manifest 비교
     if manifest_path:
         man = json.load(open(manifest_path))
