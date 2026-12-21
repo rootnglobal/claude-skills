@@ -1,6 +1,6 @@
 ---
 name: sheet-write-api
-version: 261023b
+version: 261221
 description: "화이트리스트된 구글 시트에 secret 인증으로 write하는 범용 시트 API 스킬(Apps Script 웹앱 SheetWriteAPI v2를 curl doPost 호출, ping/read/append/overwrite, 시트×탭×액션 화이트리스트). jp_model_portfolio 거래는 jp-port-trade, 모델포트 셀 정정은 build B로 — 이 API를 쓰지 않는다. 트리거: 시트에 써줘/추가해줘, 구글시트 append, 시트 값 덮어써, sheet write API."
 ---
 
@@ -44,6 +44,7 @@ description: "화이트리스트된 구글 시트에 secret 인증으로 write�
 - jp_model_portfolio 거래 입력 → `jp-port-trade`(텔레 토큰 2FA).
 - 모델포트 셀 정정 → build B(수정기능, 2FA·이력). raw overwrite 로 성역(로그) 금지.
 - 화이트리스트 밖 시트·탭·액션 → 데스크톱 명시 등록 후에만. 와일드카드 전체허용 없음.
+- Drive 텍스트 파일(`_INBOX.md`·`tool_decisions.md` 등) 제자리 수정 → 이 API가 아니라 drive_bridge replace 경로(`_ops/drive_replace.py --label …`, 허용 목록 파일만·파일 ID 유지·sha 잠금, 업무 데스크톱 Claude Code). 절차는 공통 규칙 §4 '제자리 수정 파일'.
 - jp_model_portfolio 읽기(예: GitHub Actions 타깃 탭) → 모델포트 자체 읽기 전용 export 웹앱(`_apps/jp_model_portfolio`, `exportApi_`). SWAPI v2 는 jp_model_portfolio 를 등록·호출 모두 거부한다.
 
 ## 보안 규칙
