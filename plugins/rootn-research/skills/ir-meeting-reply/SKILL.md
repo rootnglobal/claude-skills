@@ -1,6 +1,6 @@
 ---
 name: ir-meeting-reply
-version: 261217
+version: 261221
 description: "IR 담당자의 미팅 일정 제안·확정·링크·통역·언어 문의 메일에 답장 초안(Gmail 임시보관함)을 만들고, 사용자가 '보내줘'라고 하면 발송한다. 회사명+일시를 주거나 회사 지정 없이 미회신 IR 메일을 훑어(스캔 모드) 스레드·수신자·요일·종료시각·통역·링크 문구를 채운다. 일본=일본어+영어, 한국=한국어, 영어 메일=영어. 트리거: IR 답장, IR 메일 답장 적어줘, ○○에 답장 12/8 9:30, 답장 안 쓴 IR 메일 다 써줘, 적은 대로 보내줘."
 ---
 
@@ -83,36 +83,46 @@ description: "IR 담당자의 미팅 일정 제안·확정·링크·통역·언�
 
 ### ③ 통역 블록 분기
 
-- 일본 기업 회신에서 통역 여부를 정할 때(상대가 통역·언어를 묻거나 일정 확정 단계) 기본은 통역 없이 진행하자는 제안이다. 질문은 사전 질문지·당일 모두 일본어로 하고, 상대가 고를 것은 '서툰 일본어로 진행해도 되는지 / 통역이 필요한지' 둘 중 하나다(사용자 결정 2026-12-15·16). 첫 요청 메일·웹폼에는 통역 문장을 넣지 않는다.
+- 일본 기업 회신에서 통역 여부를 정할 때(상대가 통역·언어를 묻거나 일정 확정 단계) 기본은 통역 없이 진행하고 싶다는 선호를 먼저 밝히는 제안이다(2026-12-18). 질문은 사전 질문지·당일 모두 일본어로 하고(영어 회신이면 당일 추가 질문은 영어 또는 서툰 일본어), 상대가 고를 것은 '서툰 일본어로 진행해도 되는지 / 통역이 필요한지' 둘 중 하나다(사용자 결정 2026-12-15·16). 첫 요청 메일·웹폼에는 통역 문장을 넣지 않는다.
 - **상대가 통역을 언급하지 않음** → 아래 표준 블록을 그대로 쓴다.
 - **상대가 우리 방식을 안 뒤에도 통역을 요청함 / 통역 수배를 명시적으로 요청함** → 표준 블록 대신 1줄: `通訳は弊社にて手配いたします。` / `We will arrange an interpreter on our side.`
 - **상대가 일본어 진행을 희망하거나 "그 외 언어면 통역을 준비해 달라"고 일반 조건으로만 말함**(우리 방식을 아직 설명하지 않음) → 바로 통역을 수락하지 말고 아래 **재확인 블록**으로 다시 묻는다. 우리 방식이면 회사는 일본어만 쓰면 된다는 점을 알리고, 그래도 필요하면 우리가 섭외한다고 쓴다. 참석자 블록의 통역 줄은 `通訳者 1名（必要な場合、弊社手配）` / `One interpreter, if needed (arranged by us)`로 쓴다.
 
-재확인 블록: 아래 표준 블록의 첫 줄만 `通訳について、改めてご相談させていただけますでしょうか。` / `Regarding the interpreter, may we kindly check with you once more?`로 바꾸고(영어는 이 문장 뒤에 표준 블록 본문을 `We will send our questions…`로 잇는다) 나머지는 그대로 쓴다.
+재확인 블록: 아래 표준 블록 맨 앞에 `通訳について、改めてご相談させていただけますでしょうか。` / `Regarding the interpreter, may we kindly check with you once more?` 1줄을 더하고, 선호 줄 머리의 `通訳について、` / `Regarding the interpreter, `는 빼서(영어는 `We would prefer…`로 시작) 나머지는 그대로 쓴다.
 - **상대가 통역 불필요라고 함** → 생략하거나 `通訳の件、承知いたしました。` 1줄.
 - **사용자가 통역을 확정함**(예: "통역 붙일 거야") → 그 지시를 따른다.
 - 통역이 이미 정해졌는지 헷갈리면 Gmail 스레드 → 'IR 미팅/콜 관리' 시트 '요청/진행사항' 탭(통역가 연락처·기타 진행현황 열, 시트 ID는 `_config/sheet_ids.txt`의 `ir_tracker`) → 사용자 질문 순으로 확인한다(ir-question-prep §8-1과 같은 순서).
 - 통역을 우리가 섭외하기로 정해지면 당일 질문은 통역 경유 한국어다 — 그 뒤 회신에는 '英語で質問' 류 문구를 다시 쓰지 않는다(질문지 언어는 `ir-question-prep` §0).
 
+표준 블록 구성(사용자 결정 2026-12-18): 긴 한 문단 대신 ⓐ 선호 1줄(괜찮다면 통역 없이 진행 희망) → ⓑ 진행 방식 불릿 3줄(질문지 사전 송부·당일 번호로 참조 / 답변은 일본어 환영 / 추가 질문 언어) → ⓒ 효율 1줄(다른 회사와는 통역 시간이 없어 더 효율적이었음) → ⓓ 선택지 1줄(유창한 일본어로만 원하거나 회사 방침이 있으면 우리가 통역 섭외, 어느 쪽인지 질문). 추가 질문 언어는 일본어 회신이면 `弊社より日本語で`, 영어 회신이면 `in English or in our limited Japanese`.
+
 표준 블록(일본어):
 
 ```
-通訳について、ご相談させていただけますでしょうか。
-質問は事前に日本語の質問票でお送りし、当日は質問票の番号をお伝えする形で進めます。追加の質問がある場合は、弊社より日本語で直接お伺いいたします。ご回答は日本語でいただければ問題ございません。他社様ともこの形で通訳なしで進めたことがございますが、通訳の時間がかからない分、かえって効率よく進められました。
-ただし、弊社の日本語は流暢ではございません。このようなつたない日本語でのやり取りでも差し支えないか、それとも通訳を介した方がよろしいか、ご意向をお知らせいただけますでしょうか。通訳が必要な場合は、弊社にて手配いたします。
+通訳について、差し支えなければ通訳なしで進めさせていただければと存じます。
+・質問は事前に質問票でお送りし、当日は質問票の番号をお伝えする形で進めます。
+・ご回答は日本語でいただければ問題ございません。
+・追加の質問がある場合は、弊社より日本語で直接お伺いいたします。
+他社様とはこの形の方が、通訳の時間がかからない分、効率よく進められました。
+ただし、流暢な日本語でのみの進行をご希望の場合や、貴社の方針がございます場合は、弊社にて通訳を手配いたします。どちらがよろしいか、ご意向をお知らせいただけますでしょうか。
 ```
 
 표준 블록(영어):
 
 ```
-Regarding the interpreter, we will send our questions in advance as a questionnaire in Japanese, and on the day we will refer to each question by its number. If we have follow-up questions, we will ask them directly in Japanese. You are welcome to answer in Japanese. We have held meetings with other companies in this format without an interpreter, and they went more efficiently, as no time was needed for interpretation.
-That said, our Japanese is not fluent. Could you let us know whether you are comfortable proceeding with our limited Japanese, or whether you would prefer that we bring an interpreter? If an interpreter is needed, we will arrange one on our side.
+Regarding the interpreter, we would prefer to proceed without one, if that works for you:
+- We will send our questions in advance as a questionnaire, and on the day we will refer to each question by its number.
+- You are very welcome to answer in Japanese.
+- We will ask any follow-up questions in English or in our limited Japanese.
+
+In our meetings with other companies, this format has worked more efficiently, as no time was needed for interpretation.
+
+That said, if you would prefer to proceed in fluent Japanese only, or if your company has a policy on this, we will be happy to arrange an interpreter on our side. Could you let us know which you would prefer?
 ```
 
 쓰지 않는 표현(사용자 교정 이력):
-- "통역 없이 하고 싶다·선호한다"로 시작하는 문장
-- "다른 회사와도 이 방식으로 하고 있다"처럼 늘 그렇게 하는 듯한 표현. 쓸 수 있는 건 "효율적으로 진행한 사례가 있다"까지다.
-- "원활한 진행을 원하시면(smoother discussion / 円滑な進行)"처럼 답이 정해진 선택지 — 상대는 원활한 쪽을 고를 수밖에 없어 묻는 의미가 없다. 묻는 것은 '서툰 일본어로 괜찮은지 / 통역이 필요한지'다.
+- "다른 회사와도 늘 이 방식으로 한다"처럼 늘 그렇게 하는 듯한 표현. "다른 회사들과는 이 방식이 더 효율적이었다"는 쓴다(2026-12-18).
+- "원활한 진행을 원하시면(smoother discussion / 円滑な進行)"처럼 답이 정해진 선택지 — 상대는 원활한 쪽을 고를 수밖에 없어 묻는 의미가 없다. 묻는 것은 '이 방식(통역 없이)으로 괜찮은지 / 통역이 필요한지(유창한 일본어 진행·회사 방침)'다.
 - AI 실시간 번역 도구의 이름을 대거나 강조하는 표현
 - 숫자만 영어로 전달되면 충분하다는 표현(상대에게 영어 부담을 상기시킴)
 
