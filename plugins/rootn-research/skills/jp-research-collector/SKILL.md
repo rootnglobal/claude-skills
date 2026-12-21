@@ -1,6 +1,6 @@
 ---
 name: jp-research-collector
-version: 261217
+version: 261221
 description: "일본 종목 리서치 자료 수집 스킬: Kabutan·Minkabu·株予報Pro 컨센서스, 四季報 독자예상, 공식 IR 결산설명자료 PDF, Shared Research·IR Agents 취재노트·개인투자자 IR Q&A·YouTube 설명회/인터뷰 자막·X 반응을 모아 종목명_티커_YYMM 폴더로 정리. 트리거: 일본 종목 리서치, 일본주 자료 수집, 日本株リサーチ, 株探, 四季報, Shared Research, 일본 결산설명회, 유튜브 자막, X 반응, 4자리 코드와 자료 요청."
 ---
 
@@ -136,6 +136,7 @@ Chrome navigate → https://minkabu.jp/stock/{종목코드}/analyst_consensus
 - curl 응답이 수백 바이트(9147 실측 520B, 2026-12)면 차단 페이지다 → Chrome `get_page_text`로 폴백.
 - Chrome 폴백 때 페이지가 한국어로 자동번역되면 '目標株価' 문자열 검색이 실패한다 → innerText 검색은 `/목표 주가|目標株価|애널리스트 컨센서스/`처럼 한·일 병기 정규식으로 한다(검증 사례 4901, 2026-12).
 - 클라우드 브라우저(remote-browser)에서 'Let's confirm you are human'(AWS WAF 계열) 챌린지가 뜨면 풀지 않고 skip하고, 사용자 Chrome(Claude in Chrome)으로만 1회 재시도한다(검증 사례 8056, 2026-12). Claude in Chrome에서도 같은 챌린지가 뜨면(3064, 2026-12) 그 세션은 Minkabu를 중단한다 — 株予報 `reportTarget`·`sp/reportAnalyst`(curl 200)가 목표주가·레이팅을 대신한다.
+- curl 403(520B)이고 Claude in Chrome이 있으면 `javascript_tool`로 innerText에서 '目標株価|목표 주가' 주변만 잘라 오면 레이팅 분포·목표가 3M/1M/1W/최신 추이·EPS 컨센 추이까지 2회 호출로 끝난다(6544, 한국어 자동번역 상태에서도 정상, 2026-12).
  
 ### 2-3. Kabutan (kabutan.jp) — 재무 데이터 (★ 가장 풍부한 데이터)
  
@@ -400,6 +401,7 @@ ir_supplemental_data_YYYY-MM_FYxxxxQx.xlsx
 - **연도 전환**: 기본 노출은 최근 2개 회계연도(`max_years:2`). 그 이전은 연도 `<select>`(ref)를 `form_input(ref, value="YYYY")`로 전환 후 재-read. `read_page`가 ~28항목에서 truncate되므로 연도별 단독 조회로 회피한다.
 - 판별: IR 라이브러리 페이지 소스에 `WllIrLibrary`·`xj-storage` 문자열이 있으면 이 절차로 바로 간다(앵커 스캔으로 0건 나와도 "자료 없음" 아님).
 - 소스에 `XjStorageLoaderLibrary0N(_EN).js` 로더가 있으면 브라우저보다 먼저 `GetList2.aspx` JSON 전체 목록을 curl로 받는다(URL 패턴·doctype 읽는 법·PDF-SUMMARY 스킵: ir-collertor §2-3).
+- 위젯 JS의 doctype 합집합 대신 doctype 파라미터를 빼고 `GetList2`를 호출하면 PR情報·その他 적시공시까지 포함한 전체 목록이 온다(436A 실측 2026-12: doctype 지정 13건 vs 미지정 47건). 전체 목록을 먼저 받고 PDF-SUMMARY·XBRL만 거른다.
 
 ### 3-1d. irpocket 위젯 IR 라이브러리
 
@@ -472,6 +474,8 @@ WebSearch → "{회사명} site:finance.logmi.jp 決算説明会"
 ### 4-0. 셀사이드 갭 점검 기준 — 회사 アナリスト・カバレッジ 페이지
 
 회사 IR에 'アナリスト・カバレッジ'(커버 증권사 목록) 페이지가 있으면 1회 확인해 **커버 증권사 vs 보유 리포트**를 대조하고, 빠진 증권사를 결과 보고에 갭으로 적는다(기준일 표기 포함). 없으면 skip. 예: SWCC(5805) `/jpn/ir/stock/analyst_coverage.html`.
+
+회사 IR 뉴스에 '○○によるアナリストレポート公開のお知らせ'(스폰서드 리서치)가 있으면 그 뉴스 페이지의 PDF 링크를 받아 `리서치/`에 `report_{발행사}_{YYYY-MM}.pdf`로 저장하고 "회사 비용 리포트, 신뢰도 중"으로 표기한다(검증 사례 6544, 2026-12: 3건).
  
 ### 4-1. Shared Research (sharedresearch.jp) — 기관급 분석 리포트
  
@@ -539,6 +543,8 @@ WebSearch → "{회사명} FISCO 企業調査レポート PDF"
 결과에서 직접 PDF 링크가 있으면 다운로드, 없으면 즉시 다음으로 넘어간다.
 Bridge Salon(bridge-salon.jp)도 같은 방식으로 1회만 검색 — 리포트가 있으면 수집하되
 깊이가 얕으므로 다른 소스가 확보됐으면 skip해도 된다.
+- 회사 IR의 'フィスコによるショートコメント' 공지 PDF에 web.fisco.jp/platform/market-news/{id} 링크가 있어도 클라우드 curl 403, Yahoo!ファイナンス 경유 링크는 수개월 뒤 404(기사 만료) — 필요하면 Chrome에서만 시도한다(436A, 2026-12).
+- **신규 상장(상장 2년 이내) 종목**은 証券リサーチセンター '新規上場会社紹介レポート'(holistic-r.org/adm/wp-content/uploads/{YYYY}/{MM}/{code}{YYMMDD}.pdf, curl 200)를 먼저 찾는다 — 셀사이드 0인 신규상장주의 유일한 제3자 리포트인 경우가 많다. 검색어 `{회사명} 新規上場会社紹介レポート`(436A, 2026-12).
 
 ### 4-4. IR Agents 취재노트 (ir-agents.com/media) — IR 1:1 인터뷰 Q&A ★중소형주 핵심 소스
 
@@ -858,6 +864,7 @@ zip 및 브라우저 직접 다운로드분 (사용자 다운로드 폴더 — �
 - **YouTube 자막 429(RATE_LIMITED)**: 같은 IP 연속 요청 시 발생(2026-11-24·12-04 실측). 영상 사이에 간격을 두고 종목당 8개를 넘기지 않는다. 429면 그 영상은 partial로 기록하고 넘어가며 재시도는 1회 이내.
 - **Windows에서 `agent-reach` 실행이 "Application Control policy"로 막힘**: uv가 만든 `agent-reach.exe` 실행 shim만 차단되는 경우다(2026-12-04 업무 데스크톱 실측). uv 도구 venv(`%APPDATA%\uv\tools\agent-reach`)의 `Scripts/python.exe -c "import sys; sys.argv=['agent-reach']+sys.argv[1:]; from agent_reach.cli import main; sys.exit(main())" youtube subtitle <id> --lang ja` 형태로 호출한다.
 - **x_search exit 5**: 같은 task id로 이미 호출함 — `_delegate/`의 기존 결과 md를 재사용한다.
+- **세션 도중 Claude in Chrome MCP 서버가 통째로 끊김**(436A 실측 2026-12: 브라우저 선택 답을 받은 뒤 tools 제거): 재연결을 기다리지 말고 Chrome 전용 항목(四季報·Minkabu·FISCO 원문)을 '미수집 — Chrome 연결 끊김'으로 기록하고 종료한다. 그래서 Chrome 선택 질문은 Chrome 없는 수집·업로드를 끝낸 뒤 한다(현행 규칙 유지, Chrome 2대 연결 때도 같은 순서 — 6544 확인).
 
 ## 검증된 IR 사이트 도메인 목록
 
@@ -886,3 +893,5 @@ zip 및 브라우저 직접 다운로드분 (사용자 다운로드 폴더 — �
 | note | 5243 | (IR PDF는 xj-storage 호스팅) | IR PDF는 xj-storage `contents.xj-storage.jp/xcontents/AS05592/…`(§3-1c). 회사 IR 블로그 `note.com/note_ir`에 Q&A·월차 리포트·설명회 정리가 올라오므로 먼저 본다. Shared Research 리포트는 있으나 본문은 로그인 뒤(2026-12 확인, 임베드 경로는 egress 차단으로 미시험). 株予報·Minkabu 애널리스트 0 |
 | PR TIMES | 3922 | prtimes.co.jp | `/ir/material.html`은 스크립트 렌더(fetch하면 빈 페이지), `library.html`에는 최신 FY 섹션이 없음. TDnet 미러 `fs2.magicalir.net/tdnet/{YYYY}/3922/*.pdf`·`finance.stockweather.co.jp`(dispPDF)가 텍스트 소스로 동작. 회사가 매 분기 편집된 Q&A 전문을 prtimes.jp 보도자료 + TDnet으로 공개 → logmi 불필요(logmi는 2018~19만). 株予報·Minkabu 애널리스트 0 |
 | MonotaRO | 3064 | corp.monotaro.com | S3/CloudFront 정적 사이트(디렉터리 경로는 `index.html`을 붙여야 함, §3-1). 설명회 자료·Q&A·동영상 `/ir/event/event_01.html`(서버렌더, curl 파싱), 決算短信 `/ir/library/library_02.html`, 有報 `library_03`, 기타(事業概要·会社案内) `library_08`, 統合報告書 `library_11`. ★TDnet 전량 피드 JSON `/js/json/ir_release.json`(2006~, NO·DATE·TITLE·LINK) — 月次業績 PDF는 이 피드에만 있음. PDF 클라우드 curl 200. Q&A는 2Q·4Q만 게시(1Q·3Q 없음). 월차 개시는 2026년 12월분(2027-01-12)으로 종료 공지 |
+| Cybersolutions | 436A | cybersolutions.co.jp | `/corpinfo/ir/library/{presentation,results,securities,material}/` 모두 Wizlabo 위젯(xj-storage company=AS93495, WllPresentation/WllIrResults/WllSecurities/WllMaterial.js에 doctype). doctype 없이 `GetList2.aspx?company=AS93495&len=10000&output=json` 호출하면 PR·適時開示(code 0/8/14/200)까지 전체 47건이 한 번에 나옴 → 클라우드 curl 200. 決算説明資料 3~3.7MB(이미지 위주, qpdf 재압축 −1%) → split_pdf.py 분할. 설명회 書き起こし는 logmi 회사 ID 4391(무료 전문, 기관 설명회 Q&A는 없음). Shared Research 페이지는 있으나 status DRAFT(미커버). 셀사이드 컨센 0, 証券リサーチセンター IPO 리포트(holistic-r.org) 있음 |
+| Japan Elevator Service Holdings | 6544 | jes24.co.jp | 서버렌더 HTML(/ja/ir.html → presentation·results·supplements·report·report2·irnews .html), curl+BeautifulSoup로 전 링크 추출, PDF 실호스트 data.swcms.net/file/jes24/dam/… + jes24.co.jp, 클라우드 curl 200. 決算説明会書き起こし(説明·Q&A) PDF를 2Q·FY마다 회사가 직접 게시 → logmi·CapIQ transcript 불필요. 1Q·3Q 설명회 없음. irnews.html 한 페이지에 2017년~ 전체 IR 뉴스(날짜·제목·PDF) → 適時開示 2년 타임라인 1차 인덱스. 회사 비용 애널리스트 리포트(Astris·Prime Consulting·WARC)가 /ja/dedicated/ 아래 PDF로 게시. 有報·半期 PDF는 이미지(텍스트층 없음). 월차 없음. 재무 xlsx는 IR 톱의 latest-earnings 블록에만 있음 |
