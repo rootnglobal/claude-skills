@@ -1,6 +1,6 @@
 ---
 name: ir-meeting-reply
-version: 261221b
+version: 261221c
 description: "IR 담당자의 미팅 일정 제안·확정·링크·통역·언어 문의 메일에 답장 초안(Gmail 임시보관함)을 만들고, 사용자가 '보내줘'라고 하면 발송한다. 회사명+일시를 주거나 회사 지정 없이 미회신 IR 메일을 훑어(스캔 모드) 스레드·수신자·요일·종료시각·통역·링크 문구를 채운다. 일본=일본어+영어, 한국=한국어, 영어 메일=영어. 트리거: IR 답장, IR 메일 답장 적어줘, ○○에 답장 12/8 9:30, 답장 안 쓴 IR 메일 다 써줘, 적은 대로 보내줘."
 ---
 
@@ -56,7 +56,7 @@ description: "IR 담당자의 미팅 일정 제안·확정·링크·통역·언�
 
 ## Step 3. 일시 확정 — 계산은 코드로
 
-- 요일은 반드시 코드로 계산한다(예: `python3 -c "import datetime as d;print(d.date(2026,12,8).strftime('%a'))"`). 연도는 오늘 기준 가장 가까운 미래.
+- 요일은 코드로 계산한다(예: `python3 -c "import datetime as d;print(d.date(2026,12,8).strftime('%a'))"`). 연도는 오늘 기준 가장 가까운 미래.
 - 종료시각: 시작만 주어지면 시작+60분(상대가 다른 소요시간을 정했으면 그 길이). 상대가 정확한 슬롯(예: 14:30–15:30)을 줬으면 그대로 쓴다.
 - 사용자가 고른 시각이 제안 슬롯 밖이면 초안은 만들되 보고에 ⚠ 1줄.
 - **선택용 초안**(사용자가 일시를 안 정함): 일본어·영어 양쪽에 후보를 한 줄씩 나열한다 — `・{M}月{D}日（{曜}）{HH:MM}－{HH:MM}（日本時間）` / `- {Weekday}, {Month} {D}, {HH:MM}-{HH:MM} (JST)`.
@@ -141,39 +141,13 @@ We would prefer to hold the meeting in English, but Japanese also works for us.
 
 ### ③-3 첫 회신 — 상대가 취지·대응자·언어를 물었을 때
 
-상대가 일정 전에 취지(取材の趣旨)·희망 대응자·사용 언어를 물으면 ②·③·④ 대신 아래 3블록과 진행 방식 문단을 쓴다(①·⑥·⑦은 그대로).
+상대가 일정 전에 취지(取材の趣旨)·희망 대응자·사용 언어를 물으면 ②·③·④ 대신 3블록과 진행 방식 문단(템플릿은 아래 포인터)을 쓴다(①·⑥·⑦은 그대로).
 
 - `{취지}`: 이 스레드의 우리 첫 요청 메일(ir-meeting-request 산출물)의 취지 문장을 1~2문장으로 다시 쓴다. 없으면 `貴社の事業内容および中長期の成長戦略について理解を深めたく、ミーティングをお願いしております。` 투자 판단·보유 여부는 쓰지 않는다.
 - `{대응자}`: 첫 요청 메일에서 희망한 대응자가 있으면 그것, 없으면 `IRご担当者様で問題ございません。`
 - 상대가 외국계(③-2 적용 대상)면 【使用言語】 본문을 ③-2 문구로 바꾼다.
 
-```
-【取材の趣旨】
-{취지}
-
-【ご対応者】
-{대응자}
-
-【使用言語】
-日本語でのご対応で問題ございません。質問は事前に日本語の質問票でお送りし、当日は質問票の番号をお伝えする形で進めます。追加の質問がある場合は、弊社より日本語で直接お伺いいたします。他社様ともこの形で通訳なしで進めたことがございますが、通訳の時間がかからない分、かえって効率よく進められました。
-ただし、弊社の日本語は流暢ではございません。このようなつたない日本語でのやり取りでも差し支えないか、それとも通訳を介した方がよろしいか、ご意向をお知らせいただけますでしょうか。通訳が必要な場合は、弊社にて手配いたします。
-
-形式はオンラインにて60分程度を想定しております。ご都合のよい候補日時をいくつかお知らせいただけますと幸いです。ミーティングのリンクは、弊社にてGoogle Meetをご用意できます。
-```
-
-```
-[Purpose of the meeting]
-{purpose}
-
-[Attendees from your side]
-{attendees}
-
-[Language]
-Japanese is perfectly fine on your side. We will send our questions in advance as a questionnaire in Japanese, and on the day we will refer to each question by its number. If we have follow-up questions, we will ask them directly in Japanese. We have held meetings with other companies in this format without an interpreter, and they went more efficiently, as no time was needed for interpretation.
-That said, our Japanese is not fluent. Could you let us know whether you are comfortable proceeding with our limited Japanese, or whether you would prefer that we bring an interpreter? If an interpreter is needed, we will arrange one on our side.
-
-We would like to hold the meeting online for about 60 minutes. Could you kindly share a few candidate dates and times that work for you? We can set up a Google Meet for the meeting link.
-```
+일본어/영어 템플릿 본문은 `references/templates.md` §③-3에 있다. 이 분기를 쓸 때 읽는다.
 
 ### ④ 링크 블록 분기
 
@@ -191,37 +165,7 @@ We would like to hold the meeting online for about 60 minutes. Could you kindly 
 - 묻지 않은 항목(긴급연락처 등)은 넣지 않는다.
 - 풀네임(フルネーム)을 물으면 `_config/sender.txt`의 `name_en`을 쓰고, `attendee_ja`의 가타카나를 괄호로 붙인다.
 
-출석자 소속·이름을 물었을 때(일본어 / 영어):
-
-```
-【弊社出席者】
-・{company}　{title_ja}（{title_en}）　{attendee_ja}
-・通訳者 1名（弊社手配）
-```
-
-```
-Attendees from our side:
-- {attendee_en}, {title_en}, {company}
-- One interpreter (arranged by us)
-```
-
-직함·인원·긴급연락처를 물었을 때(일본어 / 영어):
-
-```
-【対応者・役職】
-{attendee_ja}／{title_ja}（{title_en}）
-【参加人数】
-{N}名（{attendee_en}、通訳者1名）
-【緊急連絡先】
-・{emergency_1}
-・{emergency_2}
-```
-
-```
-- Attendee / title: {attendee_en}, {title_en}
-- Number of participants: {N} ({attendee_en} and one interpreter)
-- Emergency contacts: {emergency_1} / {emergency_2}
-```
+출석자 소속·이름, 또는 직함·인원·긴급연락처를 물었을 때의 일본어/영어 템플릿은 `references/templates.md` §⑤에 있다. 이 블록을 쓸 때 읽는다.
 
 통역이 없으면 통역 줄과 인원 +1을 뺀다. 통역 여부가 미정이면 통역 줄에 `（必要な場合、弊社手配）` / `if needed`를 붙인다.
 
@@ -246,41 +190,7 @@ If there are any materials not available on your IR website (such as an IR deck)
 
 ### 표준 골격 — 일본 기업(일본어 먼저, `---` 뒤 영어)
 
-```
-{会社正式名}
-{担当者姓}様
-
-ご返信いただき、誠にありがとうございます。
-
-日程は、{M}月{D}日（{曜}）{HH:MM}－{HH:MM}（日本時間）でお願いできれば幸いです。
-
-{③ 일본어}
-
-{④ 일본어}
-
-{⑥ 일본어}
-
-引き続きよろしくお願い申し上げます。
-
-{서명}
-
----
-
-Dear {경칭},
-
-Thank you very much for your reply.
-
-We would like to schedule the meeting for {Weekday}, {Month} {D}, {HH:MM}-{HH:MM} (JST).
-
-{③ English}
-
-{④ English}
-
-{⑥ English}
-
-Best regards,
-{서명}
-```
+골격 본문(일본어 → `---` → 영어, ③④⑥ 자리 포함)은 `references/templates.md` §표준 골격에 있다. 일본 기업 회신을 조립할 때 읽는다.
 
 - 시간 표기: 일본어는 전각 `：`·`－`, 영어는 `14:30-15:30`.
 - 영어 경칭: 기본은 `{Surname}-san`. 상대가 영문 서명에 Mr./Ms.를 썼거나 스레드에서 이미 그렇게 불렀을 때만 그것을 쓴다(한자 이름만으로 성별을 추정하지 않는다).
@@ -310,7 +220,7 @@ Best regards,
 - "적은 대로 보내줘"·"이대로 보내줘" → 그 초안을 `send_message`(draftId)로 발송한다.
 - 문구 수정과 발송을 함께 요청하면 → 새 초안 생성(`replyToMessageId` 유지) → 그 새 초안 발송 → 이전 초안 `delete_draft`. `update_draft`는 인용 이력을 날리므로 쓰지 않는다.
 - 스캔 모드에서 "다 보내줘"면 이번 세션 보고 표에 있는 초안만 회사별로 보내고, 플래그가 달린 초안(동료 회신 가능성·확인 대기)은 보내지 않고 남긴다.
-- 발송 후 스레드를 다시 읽어 우리 메시지가 마지막인지 확인하고, 보고에 `발송 완료(시각)`를 적는다.
+- 발송 후 스레드를 다시 읽어 우리 메시지가 마지막인지 확인하고(발송 성공 여부를 확인하는 단계라 생략하지 않는다), 보고에 `발송 완료(시각)`를 적는다.
 - "적어줘"·"답장 써줘"만 있으면 초안까지만 만든다.
 
 ### 첨부가 있는 회신(질문지 송부 등, 2026-12 실측)
