@@ -11,6 +11,7 @@
 > | `_shared/collect-upload.md` | 수집·다운로드·Drive 업로드 단계에서만 | §1 수집 경로 우선순위·화면 조작 폴백, §4 세부 예외, §9 다운로드/업로드 기술 표준, §13 대용량 Drive 파일, §14 EDINET |
 > | `_shared/source-index.md` | 수집 스킬은 수집 끝, 분석 스킬은 시작 전 | 자료 색인(source_index)·근거 요약(evidence_summary) 만들기와 대조, '자료 검토 현황' 줄 |
 > | `_shared/audio-transcript.md` | 오디오·영상 전사 때만 | §9 오디오·영상 transcript |
+> | `_shared/llm-handoff.md` | ChatGPT·Gemini·Grok 등 다른 LLM에 넘길 지시·입력·검토 요청을 만들 때만 | §15 다른 LLM 전달물은 채팅 본문이 아니라 Drive 파일로 남기고 채팅에는 링크와 한 줄 요약만 준다(위치·파일명·첫 줄 형식) |
 > | `_shared/judgment-checks.md` | 판정·노출 분석 스킬(investment-note, comparative-investment-note, peer-momentum-screener, value-chain-scan, financial-model-builder)에서만 | §11 판정 근거의 검증 가능성 |
 
 ## 1. Fail-fast, never stall
@@ -100,10 +101,3 @@
 - 출력 규약: stdout은 요약 JSON 1줄(`ok`·건수·실패 항목·산출 파일 경로), 원데이터는 파일로. `_ops/` 트래커와 같다.
 - Chrome 수집: 로그인 탭에서 쓰는 DOM 탐색·다운로드 JS는 `scripts/<site>_snippet.js`로 두고 `javascript_tool`로 그대로 실행한다. 사이트 구조가 바뀌어 실패할 때만 탐색으로 전환하고, 새로 통한 snippet은 §12 경로(데스크톱이면 커밋, 다른 세션이면 `claude/` 브랜치 PR, push 불가면 Skill 폴더 지시 txt)로 남긴다.
 - 일본 재무·대주주·대량보유(EDINET DB): `_shared/collect-upload.md` §14.
-
-## 15. 다른 LLM에 넘길 내용은 Drive 파일로, 채팅에는 링크로
-- ChatGPT·Gemini·Grok 등 다른 LLM이 읽거나 실행할 내용(지시문, 예약 작업에 붙일 문구, 입력 자료 목록, 검토 요청, 결정 공유)은 채팅 본문이 아니라 Drive 파일로 남긴다. 위치: ChatGPT는 `Investment Research/_handoff/to_gpt/`, 그 밖의 LLM은 `_handoff/to_<대상>/`(없으면 만든다). 상대가 Claude에게 넘기는 것은 `_handoff/inbox/`.
-- 이유: 사용자가 ChatGPT에 주 1회 `to_gpt/`를 읽게 하므로 Drive에 있어야 전달이 빠지지 않고, 나중에 무엇을 넘겼는지 찾을 수 있다.
-- 파일: ASCII 이름 `<주제>_<YYYYMMDD>.md`. 첫 줄에 대상(어느 작업·프로젝트)과 할 일 한 줄, 이어서 그대로 붙여 넣을 문구와 배경. 업로드 후 §4로 검증한다.
-- 사용자가 지금 바로 붙여 넣어야 하는 경우에도 채팅에는 그 파일의 Drive 링크와 한 줄 요약만 주고 본문을 다시 적지 않는다. 상대 LLM이 Drive를 읽을 수 있으면 "이 파일 읽고 적용해" + 링크를 붙여 넣도록 안내한다.
-- Claude Code·Codex 지시문은 지금처럼 Drive `Skill/` 폴더 txt와 한 줄 실행 문구(§12, desktop-code-run-guide)로 한다.
