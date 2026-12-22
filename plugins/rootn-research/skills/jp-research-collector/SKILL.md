@@ -1,6 +1,6 @@
 ---
 name: jp-research-collector
-version: 261221c
+version: 261222
 description: "일본 종목 리서치 자료 수집 스킬: Kabutan·Minkabu·株予報Pro 컨센서스, 四季報 독자예상, 공식 IR 결산설명자료 PDF, Shared Research·IR Agents 취재노트·개인투자자 IR Q&A·YouTube 설명회/인터뷰 자막·X 반응을 모아 종목명_티커_YYMM 폴더로 정리. 트리거: 일본 종목 리서치, 일본주 자료 수집, 日本株リサーチ, 株探, 四季報, Shared Research, 일본 결산설명회, 유튜브 자막, X 반응, 4자리 코드와 자료 요청."
 ---
 
@@ -102,6 +102,8 @@ WebSearch로 기본 정보를 파악한다:
 
 > **효율 팁 (실전 검증, TOWA 6315)**: Kabutan(`stock/finance?code=`)·Kabuyoho(`sp/reportAnalyst?bcode=`)는 클라우드 `curl -sL -A "Mozilla/5.0"`로 200 응답하는 경우가 많다. **먼저 curl로 HTML을 받아 파싱하면 브라우저 탭 없이 훨씬 빠르다** — 재무 테이블은 `pandas.read_html`, 컨센 텍스트는 태그 제거로 추출. 403/차단이면 전체 Chrome UA로 1회 재시도(§2-3)한 뒤 Chrome으로 폴백한다. **Minkabu(`/analyst_consensus`)는 curl 403이 잦지만 종목에 따라 200으로 컨센 HTML이 오기도 한다(검증 사례 6480, 2026-09: 200).** Kabuyoho도 종목·환경마다 다르다(JS 렌더링이라 curl HTML에 컨센이 비는 경우가 있음). → **두 사이트 모두 curl 1회 시도, 403이거나 본문에 컨센 숫자가 없으면 Chrome `get_page_text`로 폴백.** 클라우드 egress 제한 환경(§3-1 네트워크 전제 `000`)이면 처음부터 Chrome 단독.
 >
+> **목표가 이력**: `https://www.asset-alive.com/rating/?s_code={code}`(curl 200, 신뢰도 반) — 株予報·Minkabu가 403일 때의 폴백이고, 평균 목표가에 최근 하향이 반영됐는지 확인하는 데 쓴다.
+>
 > **Parallel Search `web_fetch`(캐시) 폴백**: egress `000`이라 캐시 사본을 쓰면 응답의 `acquired_at`을 저장 파일 머리에 적는다. 1개월 넘게 지났으면 `stale`로 표기하고 최신 분기는 決算短信 텍스트로 채운다(실측 2026-12: Kabutan 5243 캐시가 5개월 전 사본, 株予報 3922는 옛 사본만 있고 갱신은 rate limit에 막힘).
  
 ### 2-1. 株予報Pro (kabuyoho.jp) — 컨센서스 예상
@@ -159,6 +161,8 @@ Chrome navigate → https://kabutan.jp/stock/finance?code={종목코드}
 - **과거최고 실적**: 항목별 최고치와 해당 결산기
  
 추출한 데이터를 `financials_kabutan.txt`에 구조화하여 저장한다. 저장 전에 '株探プレミアム' 잠김 문구가 든 셀은 빈칸으로 바꾸고 유효 표(연간·분기·CF·BS)만 남긴다 — 잠김 문구가 셀마다 반복되면 80KB 중 대부분이 boilerplate가 되어 다음 단계 읽기에서 토큰을 낭비한다. **특기사항**(상향수정 횟수, 과거최고 여부, 특이 분기 등)도 파일 하단에 코멘트로 추가한다.
+
+- 대량보유 2년 이력은 Kabutan 종목 뉴스(`stock/news?code={code}&page=N`)의 '５％' 기사로 잡는다 — 절차는 ir-collertor §2-5.
 
 > **팁**: Kabutan 페이지의 JavaScript 경고("JavaScriptが無効になっています")는 무시해도 된다. `get_page_text`로 데이터 테이블 내용은 정상 추출된다.
 
@@ -404,7 +408,9 @@ IR 라이브러리 정적 HTML에 PDF 링크가 0건이면 페이지 소스를 �
 3. eir-parts JS 위젯(`eir-parts.net`) → §3-1e (eir-parts)
 4. `azcms.ir-service.net` JSONP → §3-1f (azcms)
 
-### 3-1g. 회사 웹 NEWS (WordPress RSS) — 적시공시 밖 이벤트
+### 3-1g. 회사 웹 NEWS (목록 1회 + WordPress RSS) — 적시공시 밖 이벤트
+
+WordPress가 아니어도 회사 NEWS 목록(예: `/ja/news.html`)을 1회 훑는다. IR 뉴스와 별도 페이지인 경우가 많고, 생산계획·자회사 매각·거점 신설이 여기에만 있다. 비철·소재 종목은 '地金生産計画'(4월·10월 공표, 전기 실적 포함)을 수집한다 — P×Q의 Q 입력이다. 실측(5714, 2026-12): 適時開示만 훑어 회사 뉴스 전체를 놓쳤다.
 
 회사 NEWS가 WordPress면 `/news/feed/?paged=N` RSS를 N=1부터 빈 페이지까지 받아 2년치를 일괄 인덱싱한다(제품 출시·전시회·재해/조업 공지 등 TDnet에 안 나오는 이벤트). 제목·날짜·링크만 `news_index.txt`에 남긴다. 실측: 6941, 2026-11.
 
@@ -510,15 +516,7 @@ Shared Research 커버리지(약 250개사) 밖 종목이거나 리포트가 오
 
 ### 4-3. FISCO (fisco.jp) — 기업조사 리포트 (선택사항, 수율 낮음)
 
-> **실전 결과**: FISCO 무료 리포트는 FISCO가 IR 컨설팅 계약을 맺은 기업에만 존재한다. 일반 상장사의 무료 리포트를 찾기 매우 어렵다. **시간이 남을 때만 간단히 검색**하고, 없으면 빠르게 skip한다.
- 
-```
-WebSearch → "{회사명} FISCO 企業調査レポート PDF"
-```
- 
-결과에서 직접 PDF 링크가 있으면 다운로드, 없으면 즉시 다음으로 넘어간다.
-Bridge Salon(bridge-salon.jp)도 같은 방식으로 1회만 검색 — 리포트가 있으면 수집하되
-깊이가 얕으므로 다른 소스가 확보됐으면 skip해도 된다.
+선택 소스다. FISCO 무료 리포트는 FISCO와 IR 컨설팅 계약을 맺은 기업에만 있고 Bridge Salon(bridge-salon.jp)은 깊이가 얕다 — 다른 소스가 비었을 때만 `WebSearch → "{회사명} FISCO 企業調査レポート PDF"` 1회, 직접 PDF 링크가 없으면 넘어간다.
 - 회사 IR의 'フィスコによるショートコメント' 공지 PDF에 web.fisco.jp/platform/market-news/{id} 링크가 있어도 클라우드 curl 403, Yahoo!ファイナンス 경유 링크는 수개월 뒤 404(기사 만료) — 필요하면 Chrome에서만 시도한다(436A, 2026-12).
 - **신규 상장(상장 2년 이내) 종목**은 証券リサーチセンター '新規上場会社紹介レポート'(holistic-r.org/adm/wp-content/uploads/{YYYY}/{MM}/{code}{YYMMDD}.pdf, curl 200)를 먼저 찾는다 — 셀사이드 0인 신규상장주의 유일한 제3자 리포트인 경우가 많다. 검색어 `{회사명} 新規上場会社紹介レポート`(436A, 2026-12).
 

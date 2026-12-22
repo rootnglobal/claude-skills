@@ -158,7 +158,7 @@ D.cats.forEach((cat, ci) => {
         { before: 20, after: 60, indent: { left: 2440, hanging: 960 } }))); });
   });
 });
-children.push(para(run(lang === 'ja' ? '当日はどうぞよろしくお願いいたします。' : (lang === 'ko' ? '당일 잘 부탁드립니다.' : 'We look forward to speaking with you.')), { before: 360 }));
+children.push(para(run(lang === 'ja' ? '当日はどうぞよろしくお願いいたします。' : (lang === 'ko' ? '당일 잘 부탁드립니다.' : 'We look forward to speaking with you.')), { before: 160, after: 0 }));
 
 if (MODE === 'cs') children.splice(CS_END);
 const doc = new Document({
