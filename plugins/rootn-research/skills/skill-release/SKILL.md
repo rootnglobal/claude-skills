@@ -1,6 +1,6 @@
 ---
 name: skill-release
-version: 261204
+version: 261222
 description: "RootN 커스텀 스킬의 SSOT(Git repo) 관리·검증·배포 스킬. 스킬을 수정/추가한 뒤 '스킬 릴리즈', '스킬 배포', '스킬 검증', '스킬 싱크', 'SSOT 체크', '스킬 버전 올려줘', '스킬 diff' 등의 키워드가 나오면 이 스킬을 사용할 것. 스킬 수정 작업을 마쳤을 때 이 스킬을 후속으로 제안한다. push 가능 여부는 세션마다 다르므로 추정하지 말고 '테스트 브랜치 빈 커밋 push' 1회로 먼저 판별한다."
 ---
 
@@ -11,7 +11,7 @@ description: "RootN 커스텀 스킬의 SSOT(Git repo) 관리·검증·배포 �
 ```
 claude-skills-2/                ← Git repo 루트 (데스크톱 로컬 clone)
 ├── _shared/
-│   └── common-rules.md         ← 공통 규칙 canonical (복제 금지, 참조만)  + collect-upload·audio-transcript·judgment-checks.md (단계별 분리본)
+│   └── common-rules.md         ← 공통 규칙 canonical (복제 금지, 참조만)  + collect-upload·audio-transcript·judgment-checks·llm-handoff.md (단계별 분리본)
 ├── _meta/
 │   ├── check_skills.py         ← 검증기
 │   ├── uploaded_manifest.json  ← (legacy, 갱신 중단) 구 claude.ai 업로드본 해시

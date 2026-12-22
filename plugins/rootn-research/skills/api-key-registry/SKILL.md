@@ -1,6 +1,6 @@
 ---
 name: api-key-registry
-version: 261127
+version: 261222
 description: "RootN API 키·인증키 레지스트리(구글시트 'RootN API Keys') 조회·등록 스킬. API 키·서비스키·토큰이 필요하면 사용자에게 묻기 전에 먼저 조회하고, 401/Unauthorized/키 미설정 오류 때도 사용. 새 키를 받으면 등록을 제안. 트리거: API 키 어디 있어, 인증키 등록, 키 저장, 서비스키 필요, 키 관리, 토큰 찾아줘."
 ---
 
@@ -50,12 +50,3 @@ Drive MCP는 구글시트 셀 수정이 불가하다(파일 신규 생성만 가
 - 고민감 키(쓰기 권한 PAT, 증권사 트레이딩 API, 결제 관련)는 시트에 **값을 쓰지 않고** Drive 개별 파일 참조로 등록 (예: GitHub PAT → `rootn_gh_pat.txt` 참조).
 - 무료·공공데이터급 키(FRED, data.go.kr 등)는 값 직접 기재 허용.
 - 키를 스크립트에 내장할 때는 기존 패턴을 따른다: env var → 스크립트 옆 키파일 → DEFAULT 상수 (liquidity_monitor.py의 FRED/DATAGO 참조 순서와 동일).
-
-## 4. 현재 등록된 키 (2026-07 기준 스냅샷 — 항상 시트가 우선)
-
-| service | 용도 | 위치 |
-|---|---|---|
-| FRED | 미국 거시 시계열 | 시트 + liquidity_monitor.py 내장 |
-| data.go.kr | 금융위 파생상품시세(한국 옵션) | 시트 + datago_key.txt |
-| Telegram | 유동성 모니터 발송 봇 | 시트 + 각 트리거 프롬프트 |
-| GitHub PAT | claude-skills-2 트래커 state push (Actions 이전 후 revoke 예정) | 값은 Drive rootn_gh_pat.txt |
