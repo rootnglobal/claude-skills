@@ -1,6 +1,6 @@
 ---
 name: ir-collertor
-version: 261222
+version: 261222b
 description: "종목명·티커로 최근 2년 IR 자료(실적발표·사업보고서·10-K/10-Q·有報·결산설명회 등)를 공식 IR 페이지와 DART·SEC EDGAR·EDINET/TDnet·CNINFO에서 수집해 Drive 'Investment Research/[종목명]/IR'에 정리하는 스킬. 트리거: IR 자료 수집, 투자자료, 공시 자료, 어닝콜 자료, 실적발표 자료, 종목 IR."
 ---
 
@@ -182,11 +182,11 @@ PDF/PPT/Excel 다운로드 링크 수집
  
 ### 파일명 규칙
 ```
-[YYYY-MM-DD]_[자료유형]_[설명].[확장자]
-예: 2025-03-20_사업보고서_2024년_결산.pdf
-예: 2025-10-01_애널리스트리포트_메리츠증권.pdf
-예: 2025-08-14_반기보고서_2025년_상반기.pdf
+[EnglishName]_[종목코드]_[YYYY-MM-DD]_[자료유형]_[설명].[확장자]
+예: ExampleCo_0000_2025-03-20_annual_report_FY2024.pdf
+예: ExampleCo_0000_2025-08-14_half_year_report_2025H1.pdf
 ```
+이름만으로 종목을 찾을 수 있게 새 파일에 붙인다. 기존 파일 이름은 바꾸지 않는다.
  
 ### 수집 대상 자료 유형 (우선순위)
 1. 사업보고서 / Annual Report / 10-K
@@ -306,6 +306,9 @@ DOM에 노출하지 않는다(신규 메뉴를 열고 DOM 조회해도 input[typ
  
 ---
  
+### 4-3. 자료 색인·근거 요약
+단독 실행이면 업로드가 끝난 뒤 `_shared/source-index.md` A절로 source_index·evidence_summary를 만든다(ir-research-pipeline·jp-research-collector가 부른 경우는 부른 쪽이 만든다).
+
 ## Step 5: 결과 보고
  
 작업 완료 후 사용자에게 간결하게 보고:

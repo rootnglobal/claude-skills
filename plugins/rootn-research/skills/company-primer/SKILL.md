@@ -1,6 +1,6 @@
 ---
 name: company-primer
-version: 261217b
+version: 261222
 description: "처음 보는 종목을 위한 initiation 스타일 회사 개요(Word, 국문): 무엇을 팔고 고객이 왜 돈을 내며 실적이 어떻게 움직이는지 쉽게 설명하고, 지역·제품·고객별 매출/이익 분해, 산업구조·밸류체인·moat·리스크, 셀사이드 bull/bear를 정리. 투자의견·목표가·IR 질문은 제외. 트리거: 회사 개요, 사업 소개, 뭐 하는 회사, 비즈니스 모델, primer, initiation, 세그먼트 분해, 산업분석."
 ---
 
