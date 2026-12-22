@@ -1,6 +1,6 @@
 ---
 name: ir-research-pipeline
-version: 261221c
+version: 261222
 description: "종목 하나의 IR 리서치를 끝까지 돌리는 오케스트레이터: IR·Gmail 자료 수집 → 셀사이드·컨센(일본 소스·CapIQ·BBG 포함) → Drive 폴더 정리 → Investment Note + IR 질문지 → IR 메일 답장 초안. 한·미·일·중 지원. 트리거: IR 리서치 풀로, IR 파이프라인, 자료부터 노트·질문지까지, 종목 통합 리서치, 처음부터 끝까지."
 ---
 
@@ -22,6 +22,8 @@ RootN 리서처용. **종목 하나를 받아 IR 리서치 전 과정을 한 번
 | 1a IR 수집 | `ir-collertor` | 공식 IR·공시(DART/SEC/EDINET/CNINFO) 자료를 드라이브 `IR/`에 수집 |
 | 1b JP 리서치 | `jp-research-collector` | (일본 종목) Kabutan/Minkabu/Kabuyoho 컨센서스 + IR PDF + Shared Research |
 | 1c Gmail IR | (이 스킬 §1c) | Gmail에서 해당 종목 IR이 보낸 메일·첨부 자료 수집 |
+| 1d 뉴스 | `news-collector` | 최근 2년 뉴스 digest(정량 단서·텐션 포인트) |
+| 1d-2 평판 | `company-review-collector` | 직원·고객 리뷰 집계와 peer 대비(B2B는 경량) |
 | 1e CapIQ | `capiq-collector` | (Chrome 가용 시) transcripts 2년·미중 셀사이드·컨센 상세 export |
 | 1f BBG 인제스트 | `bbg-sync` | (브리지 가용 시) Bloomberg_Inbox 덤프·문서를 종목 모드로 Drive 인제스트 |
 | 2 폴더 정리 | `drive-folder-organizer` | 드라이브 종목 폴더를 IR/·리서치/ 로 분류, 중복 제거, 폴더명 표준화 |
@@ -105,10 +107,14 @@ IR 담당자가 메일로 보내온 자료(결산자료 첨부, 추가 데이터
 
 > Gmail 첨부가 공개자료보다 최신이거나 상세하면, Phase 3 모델·질문지에서 그것을 우선 근거로 쓴다.
 
-### 1d. 뉴스 수집 — `news-collector` (설치된 경우)
-`news-collector` 스킬이 설치되어 있으면 불러 대상 기업(+경쟁사·핵심 고객)의 최근 2년 뉴스 digest를
-수집해 리서치 폴더에 함께 둔다. 스킬이 없으면 이 단계를 건너뛰고 결과 보고에 그 사실을 남긴다.
-<!-- TODO(260710): 로컬 최신본의 Phase 1d 원문 미확보 — 위 내용은 재구성. 원문 확보 시 대체. -->
+### 1d. 뉴스 수집 — `news-collector`
+`news-collector`를 불러 대상 기업(+경쟁사·핵심 고객)의 최근 2년 뉴스 digest를 `리서치/`에 만든다.
+스킬을 부를 수 없으면 조용히 넘어가지 않고 결과 보고 맨 위에 "1d 실패 — news-collector 미설치"로 적는다.
+
+### 1d-2. 직원·고객 반응 — `company-review-collector`
+`company-review-collector`를 부른다. B2C·혼합 기업은 직원 + 고객 리뷰를 기본 실행하고, B2B 기업은
+고객 리뷰(ITreview·BOXIL·G2 등)와 직원 리뷰를 소스별 집계 지표 중심으로 가볍게 실행한다.
+결과는 primer의 리스크·moat, 노트 §8-2(고객·협력사), 질문지 텐션 포인트의 입력이다.
 
 ### 1e. CapIQ 수집 — `capiq-collector` (Chrome 가용 시)
 Claude in Chrome이 연결돼 있고 CapIQ 로그인 상태면 `capiq-collector`를 불러
@@ -138,6 +144,7 @@ Phase 0-3에서 확인한 브리지가 살아 있으면 `bbg-sync` **종목 모�
 - 휴지통 이동은 **명시적 동의**가 필요하므로, 이 단계에서 정리 방식을 한 번 확인한다
   (Phase 0에서 미리 동의를 받아 뒀다면 그대로 진행).
 - 정리 후 확정된 **종목 폴더·IR/·리서치/ 폴더 id와 URL**을 다음 단계로 넘긴다.
+- 폴더 구조가 확정된 뒤 `_shared/source-index.md` A절로 source_index·evidence_summary를 한 번 만든다(1단계 수집 스킬마다 따로 만들지 않는다). Phase 3은 이 두 파일에서 시작한다.
 
 ---
 
@@ -153,6 +160,7 @@ Phase 0-3에서 확인한 브리지가 살아 있으면 `bbg-sync` **종목 모�
   얹어 만든다. 없으면 공시+드라이브 리포트+컨센서스만으로 작성한다.
 - 컨센서스 소스 위계: **BEst 덤프(1f) > CapIQ export(1e, 검증) > 무료 소스(1b — Kabuyoho/
   Minkabu/FnGuide 등)**. 1b에서 모은 컨센서스(향후 2~3년)를 추정 비교에 반영한다.
+- 1d digest의 '정량 단서'는 P×Q·수주·증설 가정의 입력으로, 1d-2 리뷰 요약은 §8-2와 리스크에 쓴다.
 - 저장 후 recalc로 오류 0, 분기↔연간 합산 일치를 확인한다.
 
 ### 3b. IR 사전 질문지 — `ir-question-prep`
@@ -160,6 +168,7 @@ Phase 0-3에서 확인한 브리지가 살아 있으면 `bbg-sync` **종목 모�
 - **검색·공시·1c Gmail 답변으로 이미 풀리는 질문은 "해결됨"으로 빼고**, 경영진만 답할 수
   있는 것만 발송용에 남긴다. 3a 모델을 만들며 드러난 **검증 안 된 가정(단가·물량·가동률·
   세그먼트 마진)**을 미해결 질문으로 끌어오면 질이 높아진다.
+- 1d digest의 '텐션 포인트'와 1d-2 리뷰의 peer 대비 신호를 질문 후보에 넣는다.
 - 언어 레이아웃은 위 '산출물 언어' 기본값(언어별 파일 분리)을 따르고, 발송본 문항 수 상한은 없다(ir-question-prep §0, 2026-12-15). 배치는 큰 그림(비즈니스 모델·moat) 먼저, 월차·분기 숫자 확인은 뒤(ir-question-prep §5-0, 2026-12-16). 핵심질문은 ir-question-prep 기준 Top 4~5만 상단 박스·본문 bold로 강조.
 
 ---

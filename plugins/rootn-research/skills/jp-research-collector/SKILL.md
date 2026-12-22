@@ -1,6 +1,6 @@
 ---
 name: jp-research-collector
-version: 261222
+version: 261222b
 description: "일본 종목 리서치 자료 수집 스킬: Kabutan·Minkabu·株予報Pro 컨센서스, 四季報 독자예상, 공식 IR 결산설명자료 PDF, Shared Research·IR Agents 취재노트·개인투자자 IR Q&A·YouTube 설명회/인터뷰 자막·X 반응을 모아 종목명_티커_YYMM 폴더로 정리. 트리거: 일본 종목 리서치, 일본주 자료 수집, 日本株リサーチ, 株探, 四季報, Shared Research, 일본 결산설명회, 유튜브 자막, X 반응, 4자리 코드와 자료 요청."
 ---
 
@@ -56,7 +56,7 @@ description: "일본 종목 리서치 자료 수집 스킬: Kabutan·Minkabu·�
 
 ### 증분 수집 모드 (기존 종목 폴더가 있을 때)
 
-기존 종목 폴더가 있으면 `collection_summary`·`ir_index`의 마지막 수집일 이후 delta만 수집한다. 기존 파일과 용량을 비교해 ±수십 바이트면 재생성본으로 보고 재업로드를 생략한다. 요약 파일은 `_YYMM` 신규 이름으로 만든다.
+기존 종목 폴더가 있으면 `collection_summary`·`ir_index`의 마지막 수집일 이후 delta만 수집한다. 기존 파일과 용량을 비교해 ±수십 바이트면 재생성본으로 보고 재업로드를 생략한다. 요약 파일은 `_YYMM` 신규 이름으로 만든다. source_index가 있으면 그 표와 실제 폴더를 먼저 대조한다(`_shared/source-index.md` B절 1).
 - 이전 요약의 '수집 완료' 항목은 Drive 실재 여부로 재대조한다 — 요약에만 있고 Drive에 없는 파일이 생긴다. 없으면 delta에 넣는다.
 - 이전에 '미발행/미커버/없음(확인)'으로 기록한 항목(통합보고서·Shared Research 등)은 증분 실행 때마다 재확인한다(6941은 2026-11-05 첫 통합보고서 발행).
  
@@ -597,7 +597,12 @@ IR PDF·transcript에 없는 경영진 육성 발언과 시장 반응을 보완�
 **(b) X 반응** — `agent-delegate` §5-2 Grok `x_search`로 종목당 1회(작업당 상한 공유, task id `jprc_{코드}_{YYMMDD}`). Agent Reach의 X 채널(실험·로그인)은 쓰지 않는다.
 - 한 프롬프트에 모두: 日本語社名·영문사명·코드·$티커 표기, 기간 최근 3개월(결산 직후면 결산일 전후 2주 강조), 찾을 것 = 회사 공식 계정 공지(신제품·이벤트), 실적·가이던스 반응, 제품·서비스 평판, 주요 논쟁·우려, 영향력 있는 계정의 주장.
 - 출력 `x_check_{YYMM}.md`: 회사 공식 / 전문가 의견 / 커뮤니티 추측으로 구분하고 항목마다 게시물 URL·날짜. 커뮤니티 항목은 "신뢰도 낮음". 호출 비용(`cost_usd`)과 이번 달 누계(`month_usd`)를 파일 끝과 결과 보고에 적는다.
-- 폴백(Grok 불가 세션): Chrome에 X 로그인 상태면 검색 1~2회(`{日本語社名} OR {코드}`, 최신순)로 상위 게시물만 요약해 같은 파일명으로 저장하고 "폴백(Chrome)" 표기. 로그인 안 돼 있으면 skip하고 보고.
+- 폴백(Grok 불가 세션): `feed_store`에 이 종목의 x 행이 있으면 그 적재분을 요약에 쓰고 "적재분(기간)"이라고 적는다. 없고 Chrome에 X 로그인 상태면 검색 1~2회(`{日本語社名} OR {코드}`, 최신순)로 상위 게시물만 요약해 같은 파일명으로 저장하고 "폴백(Chrome)" 표기. 로그인 안 돼 있으면 skip하고 보고.
+
+**(c) 커뮤니티 게시판** — Yahoo!ファイナンス 掲示板(종목코드별)과 みんかぶ 掲示板. 최근 3개월 상위 글의 논점 요약과 월별 게시물 수 추이를 `board_check_{YYMM}.md`로 남긴다.
+- 적재분 먼저: `feed_store`에 이 종목의 community 행이 있으면 그 기간은 다시 받지 않는다(`_shared/collect-upload.md` §1).
+- 모두 "신뢰도 낮음". 사실 주장은 1차 자료로 확인하기 전에는 결론에 쓰지 않는다. 작성자 이름은 남기지 않는다.
+- 소스당 1~2회, 막히면 우회하지 않고 사유만 적는다. 게시물 수를 셀 수 없으면 '미확인'으로 둔다.
 
 **연계**: 상품·고객 리뷰(価格.com 등)는 `company-review-collector`, 경쟁사·고객사 경영진 영상은 `value-chain-scan` 2단계가 맡는다. 이 단계에서 중복 수집하지 않는다.
  
@@ -698,10 +703,11 @@ IR PDF·transcript에 없는 경영진 육성 발언과 시장 반응을 보완�
 ### 파일명 규칙
  
 ```
-[자료유형]_[YYYY-MM]_[FY정보]_[설명].[확장자]
+[EnglishName]_[종목코드]_[자료유형]_[YYYY-MM]_[FY정보]_[설명].[확장자]
 ```
+예: `ExampleCo_0000_tanshin_2027-01_FY2027Q3.pdf`. 이름만으로 종목을 찾을 수 있게 새 파일에 붙이고, 기존 파일 이름은 바꾸지 않는다.
  
-실전 검증된 파일명 예시:
+자료유형 이하 부분의 예시(앞의 사명·코드는 생략):
 - `consensus_kabuyoho.txt` — 株予報Pro 컨센서스 데이터
 - `consensus_minkabu.txt` — Minkabu 컨센서스 데이터
 - `financials_kabutan.txt` — Kabutan 재무 데이터 (통기+분기+CF+BS)
@@ -752,6 +758,9 @@ zip 및 브라우저 직접 다운로드분 (사용자 다운로드 폴더 — �
 전체_수집_요약_2604.txt               ← 여러 종목 수집 시 루트에 생성
 ```
  
+### 자료 색인·근거 요약
+업로드가 끝나면 `_shared/source-index.md` A절대로 `source_index_…`와 `evidence_summary_…`를 만든다(표는 `scripts/source_index.py build`). ir-research-pipeline 안에서 불렸으면 Phase 2가 만들므로 여기서는 건너뛴다. `수집_요약.txt`에는 '이후 갱신은 source_index·evidence_summary 참조' 한 줄을 넣는다.
+
 ---
  
 ## Step 6: 결과 보고
@@ -779,6 +788,9 @@ zip 및 브라우저 직접 다운로드분 (사용자 다운로드 폴더 — �
 ### 영상·X (§4-6)
 - 자막 확보 N건(경로: Agent Reach / Gemini Neon / 사용자 제공 / 음성 인식) / 사용자에게 요청한 영상 목록 / 링크만 M건(사유: 429·자막 없음·실행 환경) / Gemini Notebook 추가 후보 URL(Neon 요청과 별개)
 - X 확인: Grok / 폴백(Chrome) / skip — 비용 $X (이번 달 누계 $Y)
+
+### 레지스트리 승격 후보
+- 소스 / URL / 이유 (없으면 '없음')
 
 ### 유료 소스 구독 검토 (해당 시)
 - IR Agents 유료 취재노트 N건 존재 (3개월 3,300엔) — 링크 목록

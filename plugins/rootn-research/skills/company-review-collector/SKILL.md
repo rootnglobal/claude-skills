@@ -1,6 +1,6 @@
 ---
 name: company-review-collector
-version: 261217
+version: 261222
 description: "전현직 직원 리뷰·고객/제품 리뷰를 현지 리뷰 사이트(일본 OpenWork·転職会議·価格.com 우선, 한국 블라인드·잡플래닛, 미국 Glassdoor·G2, 중국 看准网)에서 수집·요약해 경영진·사기·구조조정·제품경쟁력 신호를 투자 driver와 연결하는 스킬. 트리거: 회사 평판, 직원 평가, 전현직 리뷰, 블라인드, 잡플래닛, OpenWork, glassdoor, 고객 평가, 제품 리뷰."
 ---
 
@@ -23,6 +23,7 @@ investment-note·company-primer·comparative-investment-note·ir-question-prep�
 2. 사업 성격 판별: B2C(소비재·앱·리테일·식음료) / B2B(부품·소재·장비·엔터프라이즈SW) / 혼합. 이걸로 customer 소스를 고른다.
 3. peer 2~3개 선정(리뷰 상대비교용).
 4. 드라이브에 기존 리뷰 자료가 있으면 재수집 전 먼저 재사용(common-rules §2), 로컬 다운로드 폴더도 훑는다(연결 시).
+5. 적재분: `_config/`의 시트 `feed_store`에 이 종목의 평점·리뷰수 스냅샷이 있으면 '최근추세'는 그 시계열로 판정한다(이번에 한 번 본 값보다 우선). 시트가 없으면 지금처럼 진행한다.
 
 ## Step 1. 소스 맵 (국가 x 직원/고객)
 
@@ -83,6 +84,8 @@ investment-note·company-primer·comparative-investment-note·ir-question-prep�
   4. 투자 시사점: 리스크(빨강)·기회(파랑)와 예상 timing(FY1/FY2), 삼각검증 결과(리뷰 vs 실적)
   5. 미확인·차단 소스 flagging
 - **저장**: common-rules §2대로 드라이브 종목폴더 `리서치/reviews/`에 업로드(방법 D, 3점 검증), raw 캡처(텍스트/스크린샷)도 보관. ASCII 파일명(예: `sony_6758_reviews_2607.docx`).
+- **스냅샷 적재**: 이번에 얻은 집계 지표(사이트·N·평점·날짜)를 `feed_store`에 한 행씩 추가한다. 시트가 아직 없으면 "적재 skip — feed_store 없음"으로 보고한다.
+- **레지스트리 승격 후보**: 쓸모 있었는데 `source_registry`에 없는 사이트를 보고에 적는다(소스·URL·이유).
 - **연동 훅**:
   - `investment-note` §8-2(고객·협력사)와 투자요약 리스크에 요약 주입 -> up/down thesis(§8-10) 정성 근거로.
   - `company-primer` 리스크·moat 섹션 보강, `comparative-investment-note` peer 비교에 리뷰 축 추가, `ir-question-prep`의 bull/bear 텐션·질문 후보로 활용.

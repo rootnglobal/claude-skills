@@ -1,6 +1,6 @@
 ---
 name: ir-question-prep
-version: 261222
+version: 261222b
 description: "IR 미팅 전 사전 질문지(Word) 작성 스킬: Drive·공시·셀사이드·사용자 메모(다른 AI 초안 포함)에서 bull/bear 텐션을 뽑아, 자료로 답이 나오는 질문은 해결 Q&A로, 경영진만 답할 질문만 대상국 언어 발송본으로 정리하고 국문 내부본을 별도 파일로 만든다. 트리거: IR 질문지, IR 미팅 사전 질문, 탐방 질문, 사전 질의서, IR 질문 정리."
 ---
 
@@ -94,6 +94,8 @@ description: "IR 미팅 전 사전 질문지(Word) 작성 스킬: Drive·공시�
 
 ## 1. 종목 식별 & 드라이브 자료 수집 (research first - docx 스킬 읽기 전에 완료)
 종목을 식별하고(거래소·코드·국가), Drive 종목 폴더(`Investment Research/[종목명 (티커)]`, 폴더 id 기억)에서 IR 인덱스·최신 설명회 Q&A·`IR/transcripts/`·사업보고서·셀사이드를 3~6개 정독한다.
+시작 전에 `_shared/source-index.md` B절을 따른다(폴더와 source_index 대조, evidence_summary의 열린 쟁점·불리한 근거). '자료 검토 현황' 한 줄은 파일 B 첫 부분에 넣고 발송본에는 넣지 않는다.
+과거 회사 답변 카드(직접 IR 콜·실적 Q&A)와 대조해 이미 풀린 질문은 파일 B로 옮기고, 답변 뒤에 달라진 조건만 묻는다. 직전 콜에서 숫자로 답을 못 받은 ★ 질문은 다시 후보로 올린다.
 기존 IR Q&A·과거 질문지·다른 AI 초안·동시 작업 초안·설명회 transcript를 먼저 찾아 이미 답한 질문을 걸러내고, 경영진 발언 이력의 괴리를 최상급 질문 후보로 뽑는다.
 → 매 실행 시작 때 `references/research_sources.md` §1(검색 키워드·digest 우선·transcript 확보·인계 메모 재확인 시점 등)을 읽는다.
 

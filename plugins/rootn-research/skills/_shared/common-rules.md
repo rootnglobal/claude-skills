@@ -9,6 +9,7 @@
 > | 파일 | 언제 읽나 | 내용 |
 > |---|---|---|
 > | `_shared/collect-upload.md` | 수집·다운로드·Drive 업로드 단계에서만 | §1 수집 경로 우선순위·화면 조작 폴백, §4 세부 예외, §9 다운로드/업로드 기술 표준, §13 대용량 Drive 파일, §14 EDINET |
+> | `_shared/source-index.md` | 수집 스킬은 수집 끝, 분석 스킬은 시작 전 | 자료 색인(source_index)·근거 요약(evidence_summary) 만들기와 대조, '자료 검토 현황' 줄 |
 > | `_shared/audio-transcript.md` | 오디오·영상 전사 때만 | §9 오디오·영상 transcript |
 > | `_shared/judgment-checks.md` | 판정·노출 분석 스킬(investment-note, comparative-investment-note, peer-momentum-screener, value-chain-scan, financial-model-builder)에서만 | §11 판정 근거의 검증 가능성 |
 
