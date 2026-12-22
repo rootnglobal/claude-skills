@@ -1,6 +1,6 @@
 ---
 name: jp-research-collector
-version: 261222b
+version: 261222c
 description: "일본 종목 리서치 자료 수집 스킬: Kabutan·Minkabu·株予報Pro 컨센서스, 四季報 독자예상, 공식 IR 결산설명자료 PDF, Shared Research·IR Agents 취재노트·개인투자자 IR Q&A·YouTube 설명회/인터뷰 자막·X 반응을 모아 종목명_티커_YYMM 폴더로 정리. 트리거: 일본 종목 리서치, 일본주 자료 수집, 日本株リサーチ, 株探, 四季報, Shared Research, 일본 결산설명회, 유튜브 자막, X 반응, 4자리 코드와 자료 요청."
 ---
 
@@ -122,6 +122,7 @@ Chrome navigate → https://kabuyoho.jp/sp/reportAnalyst?bcode={종목코드}
  
 `read_page` 또는 `get_page_text`로 페이지 내용을 읽고, 주요 데이터를 `consensus_kabuyoho.txt`로 저장한다.
 - `https://kabuyoho.jp/reportTarget?bcode={종목코드}`는 curl HTML에 목표주가 평균·레이팅 분포·이론주가까지 나온다 → curl 경로에서는 이 페이지를 먼저 받는다. `reportRating`은 404.
+- CloudFront 403이 클라우드 curl과 사용자 Chrome 양쪽에서 나는 경우가 있다(5471, 2026-12). 그때는 WebSearch 결과에 실린 kabuyoho 캐시 숫자를 기준일과 stale 표기로 쓴다.
  
 ### 2-2. Minkabu (minkabu.jp) — 애널리스트 컨센서스
  
