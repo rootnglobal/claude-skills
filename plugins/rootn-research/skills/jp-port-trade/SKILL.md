@@ -1,6 +1,6 @@
 ---
 name: jp-port-trade
-version: 261222
+version: 261223
 description: 일본 모델 포트(jp_model_portfolio 구글시트)의 거래를 폰·클로드 세션에서 생성하는 스킬. "모델포트 주문", "일본 포트 매수/매도", "OO +0.5 사줘", "청산해줘", "신규 편입", "포트 주문 상태" 등 종목·Δ%p와 함께 거래/주문/매수/매도/청산/편입 맥락이 나오면 사용. 거래는 Apps Script 웹앱 API로 준비(prepare)만 하고, 확정은 사용자가 텔레그램에서 토큰을 회신해야 실행되는 2단계 검증 구조. Chrome·데스크톱 연결 불필요. RootN 리서처 전용.
 ---
 
@@ -30,6 +30,7 @@ description: 일본 모델 포트(jp_model_portfolio 구글시트)의 거래를 
    - 종목명→티커 식별이 모호하면 반드시 사용자에게 확인(순수 식별 질문은 물어봐도 되는 예외).
 3. **주문 전 검증(클로드 측 1차)**: 가능하면 시트를 Drive MCP로 읽어 티커가 타깃/보유에 있는지,
    Δ 방향·크기가 사용자 의도와 맞는지 확인. 이상하면 사용자에게 되물을 것.
+   - **매수 전 점검**: 매수가 `_shared/prebuy-check.md`의 '언제'나 '다시 하는 때'에 해당하면 prepare 결과와 같은 답에 점검 5줄을 붙인다. 점검이 늦어도 prepare를 늦추지 않고, 점검 결과로 주문을 막지 않는다. 판정이 '전제 바뀜'이면 답의 첫 줄에 둔다.
 4. **API 호출** (cloud bash에서 curl):
    ```bash
    curl -sL -X POST '<url>' -H 'Content-Type: application/json' \

@@ -29,10 +29,11 @@
 - 투자 판단은 쓰지 않는다. 판단·가설·사용자 의문은 research_memory가 맡고, 두 문서는 서로 링크만 건다.
 
 ### A-3. 파일명
-- 새로 받는 파일명에는 영문 사명과 종목코드를 넣는다(예: `ExampleCo_0000_tanshin_2027-01_FY2027Q3.pdf`). 기존 파일 이름은 바꾸지 않는다 — source_index가 대신한다.
+- 새로 받는 파일명에는 영문 사명과 종목코드를 넣는다(형식·저장 위치는 `_shared/collect-upload.md` §1, 예: `ExampleCo_0000_tanshin_2027-01_FY2027Q3.pdf`). 기존 파일 이름은 바꾸지 않는다 — source_index가 대신한다.
 - collection_summary(수집 요약)는 그대로 만들고 '이후 갱신은 source_index·evidence_summary 참조' 한 줄을 넣는다.
 
 ## B. 분석 시작 전
+0. Drive `_config/`에 자료 색인 시트(`drive_material_index`)가 있으면 종목코드로 행을 먼저 골라 보고 필요한 원본만 연다. 색인은 앞부분만 읽은 요약이므로 숫자는 원본에서 다시 확인한다.
 1. 종목 폴더의 실제 파일 목록을 재귀 조회해 최신 source_index와 대조한다(`source_index.py check` — `new` 신규, `no_card` 카드 없는 최상·높음). 색인이 없으면 `build`로 만들고 시작한다.
 2. 신규·누락 가운데 판단에 영향을 줄 것은 원문을 직접 읽고, 다음에도 쓸 내용이면 evidence_summary에 카드를 더한다(새 날짜 파일). 나머지는 '미확인'으로 센다.
 3. evidence_summary의 '열린 쟁점'과 각 카드의 불리한 근거를 읽고, 결과물에 반영하거나 반영하지 않은 이유를 한 줄 남긴다.

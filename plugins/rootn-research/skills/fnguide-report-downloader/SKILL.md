@@ -1,6 +1,6 @@
 ---
 name: fnguide-report-downloader
-version: 261217
+version: 261223
 description: "에프엔가이드(FnGuide)에서 종목명·6자리 종목코드로 최근 2년 증권사 애널리스트 리포트 PDF를 일괄 다운로드하는 스킬(유료 계정, Chrome 로그인 필요). 트리거: 에프엔가이드, FnGuide, 애널리스트 리포트, 증권사 리포트, 컨센서스 리포트, 리포트 모아줘, 리서치 리포트 다운로드."
 ---
 
@@ -199,6 +199,8 @@ runAllDownloads();
   - 응답: PDF blob
 - **rptId 위치**: 각 리포트 행의 `a[href*="/Research/PdfViewer"]` 링크에서 추출
 - 인증은 세션 쿠키로 자동 처리됨 (로그인 상태면 별도 인증 불필요)
+- 위 경로가 실패하면 `POST /Research/GetPdfFile`을 한 번 시도한다. 그래도 안 되면 뷰어(Syncfusion ej2)의 `ej2_instances`에서 `saveAsBlob()`로 로드된 PDF를 꺼낸다.
+- 계정에 일일 다운로드 한도가 있다(오류 페이지에 '일일' 문구). 넘으면 재시도하지 않고 사용자에게 알려 다음 날 이어 간다. 목록(제목·날짜·rptId) 수집은 한도와 무관하므로 그대로 제공한다.
 
 ---
 
