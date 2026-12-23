@@ -1,6 +1,6 @@
 ---
 name: company-primer
-version: 261222
+version: 261223
 description: "처음 보는 종목을 위한 initiation 스타일 회사 개요(Word, 국문): 무엇을 팔고 고객이 왜 돈을 내며 실적이 어떻게 움직이는지 쉽게 설명하고, 지역·제품·고객별 매출/이익 분해, 산업구조·밸류체인·moat·리스크, 셀사이드 bull/bear를 정리. 투자의견·목표가·IR 질문은 제외. 트리거: 회사 개요, 사업 소개, 뭐 하는 회사, 비즈니스 모델, primer, initiation, 세그먼트 분해, 산업분석."
 ---
 
@@ -16,7 +16,7 @@ description: "처음 보는 종목을 위한 initiation 스타일 회사 개요(
 **무게중심은 "회사에 대한 기초적 이해"다.** 산업구조·밸류체인·Q×P×Margin·moat·성장의 성격·
 리스크까지 짚되, 그것은 모두 "이 회사가 어떻게/왜 돈을 버는지, 무엇이 진짜 driver인지"를
 이해시키기 위한 것이다. 아래는 **이 스킬에서 하지 않는다**(다른 스킬의 몫):
-- 투자의견·매력도 점수·BUY/Watch/Avoid·목표주가·밸류에이션 — **별도 투자판단 스킬**.
+- 투자의견·매력도 점수·BUY/Watch/Avoid·목표주가·밸류에이션 — **별도 투자판단 스킬**. 매수 직전 확인은 `_shared/prebuy-check.md`.
 - 정량 추정·연간/분기 forward 모델·P×Q forecast — `investment-note`.
 - 전체 peer 밸류에이션 비교·랭킹 — `comparative-investment-note`.
 - IR 미팅 질문 리스트 — `ir-question-prep`. (단, 시장 텐션은 그쪽이 쓰도록 §4 인계만 한다.)

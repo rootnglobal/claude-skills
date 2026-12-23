@@ -10,6 +10,7 @@
 > |---|---|---|
 > | `_shared/collect-upload.md` | 수집·다운로드·Drive 업로드 단계에서만 | §1 수집 경로 우선순위·화면 조작 폴백, §4 세부 예외, §9 다운로드/업로드 기술 표준, §13 대용량 Drive 파일, §14 EDINET |
 > | `_shared/source-index.md` | 수집 스킬은 수집 끝, 분석 스킬은 시작 전 | 자료 색인(source_index)·근거 요약(evidence_summary) 만들기와 대조, '자료 검토 현황' 줄 |
+> | `_shared/prebuy-check.md` | 매수 주문·매수 판단 직전, 촉매 표를 쓸 때 | 매수 전 점검 5줄(촉매 날짜·경쟁 결과·급등락·풀리지 않은 경고·판정) |
 > | `_shared/audio-transcript.md` | 오디오·영상 전사 때만 | §9 오디오·영상 transcript |
 > | `_shared/llm-handoff.md` | ChatGPT·Gemini·Grok 등 다른 LLM에 넘길 지시·입력·검토 요청을 만들 때만 | §15 다른 LLM 전달물은 채팅 본문이 아니라 Drive 파일로 남기고 채팅에는 링크와 한 줄 요약만 준다(위치·파일명·첫 줄 형식) |
 > | `_shared/judgment-checks.md` | 판정·노출 분석 스킬(investment-note, comparative-investment-note, peer-momentum-screener, value-chain-scan, financial-model-builder)에서만 | §11 판정 근거의 검증 가능성 |
