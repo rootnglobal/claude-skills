@@ -1,6 +1,6 @@
 ---
 name: ir-research-pipeline
-version: 261223b
+version: 261230
 description: "종목 하나의 IR 리서치를 끝까지 돌리는 오케스트레이터: IR·Gmail 자료 수집 → 셀사이드·컨센(일본 소스·CapIQ·BBG 포함) → Drive 폴더 정리 → Investment Note + IR 질문지 → IR 메일 답장 초안. 한·미·일·중 지원. 트리거: IR 리서치 풀로, IR 파이프라인, 자료부터 노트·질문지까지, 종목 통합 리서치, 처음부터 끝까지."
 ---
 
@@ -134,7 +134,7 @@ Phase 0-3에서 확인한 브리지가 살아 있으면 `bbg-sync` **종목 모�
 **컨센 1차 소스(BEst)**가 된다.
 
 ### 1g. 설명회 영상·오디오 transcript
-공식 설명회 영상에 텍스트 transcript가 없으면 Agent Reach 자막 → 사용자 요청(Gemini Neon 앱 또는 YouTube 스크립트 표시 붙여넣기) 순으로 확보하고(jp-research-collector §4-6), 질문지(3b) 전에 끝낸다. 팟캐스트·인터뷰 오디오의 전사 경로와 정리본 형식은 `_shared/audio-transcript.md` '오디오·영상 transcript'를 따른다.
+공식 설명회·사장 대담 영상의 transcript는 요청이 없어도 기본으로 받아 `IR/`에 둔다. 텍스트 transcript가 없으면 Agent Reach 자막 → 연결된 Chrome의 스크립트 패널 → 사용자 요청(Gemini Neon 앱 또는 YouTube 스크립트 표시 붙여넣기) 순으로 확보하고(jp-research-collector §4-6), 질문지(3b) 전에 끝낸다. 팟캐스트·인터뷰 오디오의 전사 경로와 정리본 형식은 `_shared/audio-transcript.md` '오디오·영상 transcript'를 따른다.
 
 ---
 

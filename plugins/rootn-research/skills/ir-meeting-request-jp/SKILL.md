@@ -1,6 +1,6 @@
 ---
 name: ir-meeting-request-jp
-version: 261217
+version: 261222
 description: "일본 상장사 IR 미팅 요청 메일(일본어+영어)을 작성해 Gmail 임시보관함에 저장하는 스킬. 회사명·4자리 코드로 IR 이메일을 찾고, 웹폼 전용이면 ir-webform으로 진행. 트리거: 일본 IR 미팅 요청, 일본 회사 미팅, JP IR meeting, 일본 기업탐방, 7203T 같은 코드와 미팅 요청. 여러 회사면 회사별 반복."
 ---
 
@@ -113,7 +113,7 @@ IR 캘린더(決算発表予定日)에서 **다음 결산발표일**을 확인�
  
 現在、{会社名}様の主要事業の現況および中長期的な成長戦略について、より深い理解を得た上で投資検討を進めたく、IRミーティングをお願いしたくご連絡差し上げました。
  
-ミーティングはオンライン（60分程度）を希望しております。日程につきましては、貴社のご都合に合わせて柔軟に調整させていただきます。ご都合のよろしい日時をいくつかご提案いただけましたら、速やかにご返信いたします。オンラインでのご対応が難しい場合は、質問書をメールでお送りし、ご回答をいただく形でも差し支えございません。
+ミーティングはオンラインを希望しております。日程につきましては、14:00～16:30（日本時間）の間ですと幸いですが、貴社のご都合に合わせて柔軟に調整させていただきます。ご都合のよろしい日時をいくつかご提案いただけましたら、速やかにご返信いたします。オンラインでのご対応が難しい場合は、質問書をメールでお送りし、ご回答をいただく形でも差し支えございません。
  
 事前にご質問票や追加資料が必要でございましたら、お気軽にお申し付けください。
 お忙しい中ご検討いただき、誠にありがとうございます。ご返信をお待ちしております。
@@ -129,7 +129,7 @@ We are RootNGlobal Investors, a long-only equity asset manager with a global equ
  
 We are currently conducting investment research on {Company Name (English)} and would greatly appreciate the opportunity to have an IR meeting to gain a deeper understanding of your business operations and mid-to-long-term growth strategy.
  
-We would prefer an online call of about 60 minutes and are flexible regarding scheduling. If you could kindly suggest a few available dates and times, we will promptly confirm. If a live meeting is difficult, we're also happy to send a questionnaire by email and receive written answers.
+We would prefer an online call, ideally between 14:00 and 16:30 JST, but we are flexible and happy to work around your schedule. If you could kindly suggest a few available dates and times, we will promptly confirm. If a live meeting is difficult, we're also happy to send a questionnaire by email and receive written answers.
  
 Should you require a questionnaire or any additional materials in advance, please do not hesitate to let us know.
  
@@ -176,6 +176,8 @@ RootNGlobal Investors
 ## 주의사항
  
 - 이메일 본문 템플릿은 회사명 외에는 절대 변경하지 않는다. 이것은 RootNGlobal의 공식 일본 IR 요청 양식이다. 예외: Step 1.5 문장(희망 기간 변형 포함), IR 전용이 아닌 공식 문의처로 보낼 때의 수신 줄(Step 1).
+- 희망 시간대 기본값은 14:00~16:30(일본·한국시간 동일)이고 회사 일정에 맞춘다(사용자 지시 2026-12-22). 사용자가 다른 시간대를 주면 템플릿의 시간대만 바꾸고, 시작 월·기간을 주면 시간대 앞에 붙인다(예: 「1月以降の14:00～16:30…」).
+- 초기 요청 본문에는 미팅 소요시간(60분 등)을 적지 않는다(사용자 지시 2026-12-22). 사용자가 시간을 지정한 건만 예외.
 - 초기 미팅 요청(콜드메일·웹폼)에는 통역 관련 문장을 넣지 않는다 — 통역은 `ir-meeting-reply` 단계에서 그 스킬의 통역 블록으로 묻는다.
 - 일본 기업의 IR 이메일은 보통 ir@, investor-relations@, kabushiki@ 등의 형태이다. 개인 이메일이 아닌 공식 IR용 이메일을 우선한다.
 - 영문 회사명은 회사 공식 영문 표기를 사용한다 (예: "Toyota Motor Corporation", "Sony Group Corporation").
