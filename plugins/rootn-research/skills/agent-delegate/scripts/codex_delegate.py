@@ -5,6 +5,7 @@ Design (agent-delegate SKILL.md):
 - empty temp work dir and --skip-git-repo-check: no repo/AGENTS.md loading
 - --attach files are inlined into the prompt (the read-only sandbox may block file reads, 2026-11-24 test)
 - read-only sandbox, user config/rules ignored, web search disabled, session not persisted
+- reasoning effort: `codex exec --effort` when the CLI has it (0.180.0+), else -c model_reasoning_effort
 - evidence is given directly (prompt + attachments); one call per task with questions bundled
 - final message via -o, token usage from --json events
 - secret check (delegate_common.py): credential-like text in prompt/attachments -> not sent, exit 6
@@ -36,6 +37,16 @@ def summary(**kw):
     print(json.dumps(kw, ensure_ascii=False))
 
 
+def exec_supports_effort(exe):
+    """codex-cli 0.180.0 added `codex exec --effort`; older builds only take -c model_reasoning_effort."""
+    try:
+        r = subprocess.run([exe, "exec", "--help"], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    return "--effort" in (r.stdout or "") + (r.stderr or "")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--prompt-file", help="prompt file (default: stdin)")
@@ -45,7 +56,8 @@ def main():
     ap.add_argument("--model", default="gpt-6.2-sol",
                     help="pinned: the CLI bundled default moved to gpt-6.3-astra in 0.177.3")
     ap.add_argument("--effort", default="", choices=["", "low", "medium", "high", "xhigh"],
-                    help="model_reasoning_effort (--ignore-user-config ignores ~/.codex/config.toml)")
+                    help="reasoning effort: --effort on codex-cli 0.180.0+, else -c model_reasoning_effort "
+                         "(--ignore-user-config ignores ~/.codex/config.toml)")
     ap.add_argument("--schema", default="", help="JSON schema file for --output-schema")
     ap.add_argument("--timeout", type=int, default=900)
     ap.add_argument("--no-guard", action="store_true", help="do not prepend the no-web/no-explore rule")
@@ -81,7 +93,8 @@ def main():
         if a.model:
             cmd += ["-m", a.model]
         if a.effort:
-            cmd += ["-c", "model_reasoning_effort=" + a.effort]
+            cmd += (["--effort", a.effort] if exec_supports_effort(exe)
+                    else ["-c", "model_reasoning_effort=" + a.effort])
         if a.schema:
             cmd += ["--output-schema", os.path.abspath(a.schema)]
         cmd.append("-")
