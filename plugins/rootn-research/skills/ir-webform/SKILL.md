@@ -1,6 +1,6 @@
 ---
 name: ir-webform
-version: 261221
+version: 261222
 description: "한·일·중·미 상장사 IR 문의 웹폼을 찾아 Claude in Chrome으로 IR 미팅 요청을 작성·제출하는 스킬(확인 화면 대조 후 기본 제출). 공개 IR 이메일이 없고 웹폼만 있으면 되묻지 말고 바로 실행. 트리거: 웹폼, 폼 작성, 문의 양식, 컨택 폼, contact form, IR 문의, 투자자 문의."
 ---
 
@@ -134,7 +134,7 @@ IR 캘린더(IR 일정·決算発表予定日·earnings date)에서 **다음 결
 
 RootNGlobal Investors는 10년 이상 글로벌 주식 운용 트랙레코드를 보유한 상장 주식 롱온리 자산운용사로, 2~3년 이상 장기 보유를 지향하는 가치 투자를 하고 있습니다(당사 소개: http://www.rootnglobal.com/kor/sub1_1.jsp). 현재 {회사명}의 주요 사업 현황과 중장기 성장 전략에 대한 보다 심도 있는 이해를 바탕으로 투자 검토를 진행하고자 IR 미팅을 요청드리고자 합니다.
 
-미팅 방식(대면 또는 비대면) 및 일정은 귀사의 편의에 맞추어 유연하게 조율하고자 합니다. 가능하신 일시를 몇 가지 제안해 주시면 확인 후 신속히 회신드리겠습니다. 온라인 미팅이 어려우시면 질문지를 이메일로 보내 서면으로 답변 받는 형식도 괜찮습니다.
+미팅 방식(대면 또는 비대면) 및 일정은 귀사의 편의에 맞추어 유연하게 조율하고자 하며, 시간은 가능하시면 오후 2시~4시 30분 사이를 희망합니다. 가능하신 일시를 몇 가지 제안해 주시면 확인 후 신속히 회신드리겠습니다. 온라인 미팅이 어려우시면 질문지를 이메일로 보내 서면으로 답변 받는 형식도 괜찮습니다.
 
 아울러 사전에 전달드려야 할 질의서나 추가 자료가 필요하시면 편히 말씀 부탁드립니다.
 바쁘신 와중에도 검토해 주셔서 감사드리며, 회신을 기다리겠습니다.
@@ -156,7 +156,7 @@ RootNGlobal Investorsの{sender.txt name_kr}（{sender.txt name_en}）と申し�
 
 弊社は10年以上のグローバル株式運用実績を持つ上場株式ロングオンリーの資産運用会社で、2～3年以上の長期保有を前提とした価値投資を志向しております（会社紹介: http://www.rootnglobal.com/eng/sub1_1.jsp）。最近、日本株の運用商品を立ち上げ、日本企業への投資検討を進めております。この度、{会社名}様の主要事業の現状および中長期的な成長戦略についてより深く理解させていただきたく、IRミーティングのご機会をいただけないでしょうか。
 
-ミーティングはオンライン（60分程度）を希望しております。日程は貴社のご都合に合わせて柔軟に調整いたします。ご都合のよい候補日時をいくつかご提示いただけますと幸いです。オンラインでのご対応が難しい場合は、質問書をメールでお送りし、ご回答をいただく形でも差し支えございません。
+ミーティングはオンラインを希望しております。日程は14:00～16:30（日本時間）の間ですと幸いですが、貴社のご都合に合わせて柔軟に調整いたします。ご都合のよい候補日時をいくつかご提示いただけますと幸いです。オンラインでのご対応が難しい場合は、質問書をメールでお送りし、ご回答をいただく形でも差し支えございません。
 
 また、事前に質問書やその他資料が必要でしたら、遠慮なくお申し付けください。
 ご多忙のところ恐れ入りますが、ご検討いただけますと幸甚です。
@@ -167,7 +167,7 @@ Dear IR Team at {Company Name},
 
 My name is {sender.txt name_en} from RootNGlobal Investors, a long-only equity asset manager with a global equity track record of over 10 years, investing for the long term with a typical holding period of 2-3 years or more (http://www.rootnglobal.com/eng/sub1_1.jsp). We recently launched a Japan equity investment product and are reviewing Japanese companies.
 
-We would like to request an IR meeting to gain deeper insight into {Company Name}'s key business operations and medium-to-long-term growth strategy. We would prefer an online call of about 60 minutes and are flexible on timing — please suggest a few available slots at your convenience. If a live meeting is difficult, we're also happy to send a questionnaire by email and receive written answers.
+We would like to request an IR meeting to gain deeper insight into {Company Name}'s key business operations and medium-to-long-term growth strategy. We would prefer an online call, ideally between 14:00 and 16:30 JST, but we are flexible and happy to work around your schedule — please suggest a few available slots at your convenience. If a live meeting is difficult, we're also happy to send a questionnaire by email and receive written answers.
 
 If you require a written questionnaire or any materials in advance, please let us know.
 
@@ -179,7 +179,7 @@ Best regards,
 ```
 {会社名} IRご担当者様
 
-RootNGlobal Investors（上場株式ロングオンリー運用、グローバル株式運用10年超、2～3年以上の長期保有）の{sender.txt name_en}と申します。日本株の運用商品の立ち上げに伴い、貴社の事業と中長期戦略をより深く理解させていただきたく、オンライン（60分程度）でのIRミーティングをお願いできませんでしょうか。難しい場合は、質問書へのメールでのご回答でも差し支えございません。候補日時をご提示いただけますと幸いです。
+RootNGlobal Investors（上場株式ロングオンリー運用、グローバル株式運用10年超、2～3年以上の長期保有）の{sender.txt name_en}と申します。日本株の運用商品の立ち上げに伴い、貴社の事業と中長期戦略をより深く理解させていただきたく、オンラインでのIRミーティングをお願いできませんでしょうか。難しい場合は、質問書へのメールでのご回答でも差し支えございません。候補日時をご提示いただけますと幸いです。
 会社紹介: http://www.rootnglobal.com/eng/sub1_1.jsp
 ```
 
@@ -189,7 +189,7 @@ Dear IR Team at {Company Name},
 
 I am {sender.txt name_en} of RootNGlobal Investors, a long-only equity manager with a 10+ year global track record and 2-3+ year holding periods (http://www.rootnglobal.com/eng/sub1_1.jsp).
 
-As we launch a Japan equity investment product, could we request a 60-minute online IR meeting? Written answers to our questions would also be fine.
+As we launch a Japan equity investment product, could we request an online IR meeting? Written answers to our questions would also be fine.
 
 When replying, please also copy {sender.txt cc}.
 
@@ -210,7 +210,7 @@ My name is {sender.txt name_en} from RootNGlobal Investors, a long-only equity a
 
 We are currently conducting investment due diligence on {Company Name} and would like to request an IR meeting to better understand your key business operations and medium-to-long-term growth strategy.
 
-We would prefer an online call of about 60 minutes and are flexible on timing — please suggest a few available slots at your earliest convenience. If a live meeting is difficult, we're also happy to send a questionnaire by email and receive written answers. If you require a written questionnaire or any materials in advance, please let us know.
+We would prefer an online call and are flexible on timing — please suggest a few available slots at your earliest convenience. If a live meeting is difficult, we're also happy to send a questionnaire by email and receive written answers. If you require a written questionnaire or any materials in advance, please let us know.
 
 Thank you for your time and consideration.
 
@@ -232,7 +232,7 @@ RootNGlobal Investors
 
 我司是一家拥有逾10年全球股票投资业绩的上市股票多头（long-only）资产管理公司，坚持2～3年以上长期持有的价值投资理念（公司介绍：http://www.rootnglobal.com/eng/sub1_1.jsp）。为了更深入了解{公司名称}的核心业务现状及中长期增长战略，希望申请一次IR会议。
 
-会议形式希望为线上会议（约60分钟），时间可根据贵司便利灵活安排，烦请提供几个可行的时间段。如线上会议不便，我们也可以将问题清单以邮件发送、由贵司书面回复。如需事先提交问卷或其他材料，请随时告知。
+会议形式希望为线上会议，时间可根据贵司便利灵活安排，烦请提供几个可行的时间段。如线上会议不便，我们也可以将问题清单以邮件发送、由贵司书面回复。如需事先提交问卷或其他材料，请随时告知。
 
 感谢您百忙之中的关注，期待您的回复。
 
@@ -242,7 +242,7 @@ Dear IR Team at {Company Name},
 
 My name is {sender.txt name_en} from RootNGlobal Investors, a long-only equity asset manager with a global equity track record of over 10 years, investing for the long term with a typical holding period of 2-3 years or more (http://www.rootnglobal.com/eng/sub1_1.jsp).
 
-We would like to request an IR meeting to gain deeper insight into {Company Name}'s key business operations and medium-to-long-term growth strategy. We would prefer an online call of about 60 minutes and are flexible on timing. Please suggest a few available time slots at your convenience. If a live meeting is difficult, we're also happy to send a questionnaire by email and receive written answers.
+We would like to request an IR meeting to gain deeper insight into {Company Name}'s key business operations and medium-to-long-term growth strategy. We would prefer an online call and are flexible on timing. Please suggest a few available time slots at your convenience. If a live meeting is difficult, we're also happy to send a questionnaire by email and receive written answers.
 
 Best regards,
 {sender.txt name_en} | RootNGlobal Investors | {_config/sender.txt의 email}
@@ -277,6 +277,8 @@ Best regards,
 
 ## 주의사항
 
+- 희망 시간대 기본값은 14:00~16:30(일본·한국시간 동일)이고 회사 일정에 맞춘다(사용자 지시 2026-12-22). 사용자가 다른 시간대를 주면 템플릿의 시간대만 바꾸고, 시작 월·기간을 주면 시간대 앞에 붙인다. 미국·중국 템플릿과 글자수 제한 압축본에는 넣지 않는다(시차·길이).
+- 초기 요청 본문에는 미팅 소요시간(60분 등)을 적지 않는다(사용자 지시 2026-12-22). 사용자가 시간을 지정한 건만 예외.
 - 초기 미팅 요청 웹폼에는 통역 관련 문장을 넣지 않는다 — 통역은 `ir-meeting-reply` 단계에서 그 스킬의 통역 블록으로 묻는다.
 - **제출은 기본 진행한다**(IR 미팅 요청 웹폼 한정, 공통 규칙 §2 예외). 확인 화면 대조 후 送信하며, 사용자가 "작성만"을 지시한 경우에만 제출하지 않는다.
 - **동의 체크박스**: 제출에 필수인 개인정보 처리 동의(プライバシーポリシー同意/개인정보 수집 동의)는 체크한다. 마케팅·뉴스레터 수신 동의는 체크하지 않는다. 체크 내역은 보고에 명시한다.

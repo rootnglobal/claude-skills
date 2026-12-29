@@ -1,6 +1,6 @@
 ---
 name: jp-research-collector
-version: 261223b
+version: 261230
 description: "일본 종목 리서치 자료 수집 스킬: Kabutan·Minkabu·株予報Pro 컨센서스, 四季報 독자예상, 공식 IR 결산설명자료 PDF, Shared Research·IR Agents 취재노트·개인투자자 IR Q&A·YouTube 설명회/인터뷰 자막·X 반응을 모아 종목명_티커_YYMM 폴더로 정리. 트리거: 일본 종목 리서치, 일본주 자료 수집, 日本株リサーチ, 株探, 四季報, Shared Research, 일본 결산설명회, 유튜브 자막, X 반응, 4자리 코드와 자료 요청."
 ---
 
@@ -38,7 +38,7 @@ description: "일본 종목 리서치 자료 수집 스킬: Kabutan·Minkabu·�
 10. **Kabu Berry Lab · 湘南投資勉強会** — 개인투자자 IR 세미나 Q&A·영상. 중소형주 위주, 무료 (Step 4-5)
 11. **FISCO·Bridge Salon** — 무료 리포트가 거의 없음/얕음, 수율 낮음 (선택사항)
 12. **カブヨミ (kabuyomi.jp)** — 有報(EDINET) AI 요약·17期 재무·32지표. 무료 범위만, 보조 (Step 2-6)
-13. **YouTube 자막·X 반응** — 경영진 육성 발언과 시장 반응 보완. Agent Reach·Grok이 있는 데스크톱에서만 전체 실행, 그 외 세션은 링크·폴백 (Step 4-6)
+13. **YouTube 자막·X 반응** — 경영진 육성 발언과 시장 반응 보완. 공식 설명회·사장 대담 영상의 transcript 저장은 기본 산출물이다. 자막은 Agent Reach 또는 연결된 Chrome, X는 Grok이 있는 데스크톱 (Step 4-6)
 
 > **컨센서스 소스 위계 (§5-3 설계)**: BEst 덤프(1차, bbg-sync 인제스트분) > CapIQ estimates
 > export(검증·차선) > Kabuyoho/Minkabu(보조·fallback) > **四季報 독자예상(구독 중 — 커버리지 0
@@ -580,23 +580,23 @@ Kabu Berry: https://kabuberry.com/ (행사 목록) + YouTube "KabuBerry Channel"
 
 IR PDF·transcript에 없는 경영진 육성 발언과 시장 반응을 보완한다. 공시·IR 원자료를 대체하지 않으며, 숫자·사실 주장은 원자료로 확인하기 전에는 결론에 쓰지 않는다.
 
-**실행 조건**: 셸에서 `agent-reach`와 `XAI_API_KEY`를 쓸 수 있는 환경(업무 데스크톱 Claude Code·Mac mini)에서만 자막·Grok을 실행한다. 그 밖의 세션(모바일·클라우드)은 아래 폴백만 하고, 결과 보고에 "데스크톱 재실행 시 자막·X 확인 가능" 1줄을 남긴다.
+**실행 조건**: 셸에서 `agent-reach`와 `XAI_API_KEY`를 쓸 수 있는 환경(업무 데스크톱 Claude Code·Mac mini)에서는 자막·Grok을 셸로 실행한다. 그 밖의 세션(모바일·클라우드)은 자막을 연결된 Chrome으로 받고((a)의 'Chrome 스크립트 패널'), X는 아래 폴백만 하고 결과 보고에 "데스크톱 재실행 시 X 확인 가능" 1줄을 남긴다.
 
 **(a) YouTube 자막** — 명령·파일 처리·실패 처리는 `value-chain-scan` 스킬 references 폴더의 `industry_video.md` 경로 1을 따른다(로컬 실행 시 형제 스킬 폴더 `../value-chain-scan/`).
 - 대상(종목당 최대 8개, 우선순위 순):
-  1. 회사 공식 결산설명회·사업설명회 동영상(회사 `irmovie`·IR 이벤트 페이지 링크 → 공식 YouTube 채널). 최근 2년, CapIQ·ログミー transcript가 없는 분기만
+  1. 회사 공식 결산설명회·사업설명회 동영상(회사 `irmovie`·IR 이벤트 페이지 링크 → 공식 YouTube 채널). 최근 2년. CapIQ·ログミー 등 텍스트 transcript가 이미 있는 분기만 빼고, 사용자가 따로 말하지 않아도 전부 받아 `IR/`에 저장한다(사용자 지시 2026-12-22). 링크는 회사 IR 목록 JSON·IR 뉴스의 '動画' 항목에도 있다(예: `vspm.irstreet.com` 중계 페이지 HTML 안의 `youtu.be/` 주소)
      - 회사 IR 페이지가 eir-parts 등 JS 위젯이라 WebFetch로 동영상 링크가 안 보이면 キタイシホン `https://kitaishihon.com/company/{code}/ir-meeting`에서 결산설명 동영상 목록을 본다(로그인 없이 열람, 검증 사례 5599, 2026-12). 유튜브 호스팅이면 자막은 업무 데스크톱 Agent Reach 또는 위 절차로 받는다.
      - 회사 IR 페이지·キタイシホン에 영상 링크가 없으면 東証IRムービー・スクエア(TSE IR MOVIE SQUARE) YouTube 채널을 본다 — 기관투자자용 결산설명회 영상이 올라온다(`{日本語社名} 決算説明動画 東証IRムービー・スクエア` 또는 채널 내 검색, 검증 사례 5599, 2026-11).
-  2. 社長·CFO 인터뷰(日経CNBC·テレ東BIZ·IRTV 등 미디어 채널, 회사 채널). 최근 12개월
+  2. 社長·CFO 인터뷰·IR 대담(日経CNBC·テレ東BIZ·IRTV·日興アイ・アール 등 미디어 채널, 회사 채널). 최근 12개월. 회사 IR 뉴스에 실린 것은 1번과 같이 기본으로 저장한다
   3. Kabu Berry·湘南 등 개인투자자 IR 세미나 영상(§4-5에서 텍스트 Q&A를 못 찾았을 때)
   4. 개인투자자 유튜버의 종목 리뷰. 최근 12개월, 조회수 상위 최대 2개, "신뢰도 낮음"
 - 검색어: `{日本語社名} 決算説明会` / `{日本語社名} 社長 インタビュー` / `{코드} 銘柄分析`
 - 자막 JSON은 파일로 받고 Python으로 본문만 txt로 저장한다(세션에 통째로 붙이지 않음, 공통 규칙 §14). 파일 첫 줄에 영상 URL·채널·게시일·자막 종류(수동/자동)·신뢰도. 자동자막은 "신뢰도 중 — 숫자·고유명사는 PDF 대조".
 - **대상 1번(공식 설명회 영상)에 텍스트 transcript(CapIQ·IR 페이지·ログミー·magicalir)가 없을 때** — 질문지 품질에 바로 영향을 주므로 링크만 남기고 끝내지 않는다. 순서:
   ① 업무 데스크톱·Mac mini: Agent Reach로 YouTube 자막(위 절차).
-  ①-2 Agent Reach가 없어도 Chrome이 연결돼 있으면 YouTube 스크립트 패널을 열어 자막을 받는다(검증 사례 2183, 2026-12: 2건). 번역 확장이 원문을 덮어쓰므로 버튼을 누르기 전에 MutationObserver를 걸어 삽입 시점의 원문을 저장한다.
-  ② ①·①-2가 안 되는 세션(모바일·클라우드·Agent Reach 실패·429·자막 없음): 수집 단계 안에서 바로 사용자에게 요청한다. 결과 보고 끝의 비차단 요청으로 미루지 않고, 질문지 작성 전이면 질문지 확정 전에 받는다. 요청 문구에는 영상 제목·URL·게시일·길이와 받는 방법 1줄을 넣는다 — 'Gemini Neon 앱에서 이 영상 transcript를 받아 붙여넣기, 또는 YouTube 영상 아래 …더보기 → 스크립트 표시 → 전체 복사 후 붙여넣기'. Gemini Neon(Gemini 4 Neon 모델)은 사용자가 모바일 Gemini 앱에서 직접 실행하는 경로이고 Claude가 화면을 조작하지 않는다. `agent-delegate`에 gemini 위임이 생기면 그 경로를 먼저 쓴다. 답을 기다리는 동안 다른 수집은 계속한다.
-  ③ 사용자가 붙여넣으면 원문(일본어·타임스탬프 포함)에서 추천 영상 목록 같은 페이지 노이즈만 잘라 IR 폴더에 `{Ticker}_{분기}_briefing_script_ja_{YYYYMMDD}.txt`로 저장한다. 신뢰도는 자동자막과 같다("신뢰도 중 — 숫자·고유명사는 PDF 대조").
+  ② ①이 안 되는 세션(모바일·클라우드·Agent Reach 실패·429): **Chrome 스크립트 패널** — 클라우드 셸(yt-dlp)과 클라우드 브라우저는 YouTube 봇 확인에 막히므로 연결된 사용자 Chrome(`mcp__claude-in-chrome__*`)을 쓴다. 영상 페이지에서 설명란 '더보기' → '스크립트 표시'를 `javascript_tool`로 누르고, `ytd-transcript-segment-renderer, transcript-segment-view-model`의 텍스트를 모아 머리말(URL·채널·게시일·자막 종류·신뢰도)과 함께 Blob txt로 다운로드한다. 다운로드 폴더가 Drive와 동기화되면 `search_files`로 찾아 `copy_file`로 `IR/`에 넣는다. 한 탭에서 연속 다운로드하면 두 번째부터 저장되지 않으므로 영상마다 새 탭을 쓴다. 도구 출력으로 본문을 볼 때는 문자열 하나가 1,000자에서 잘리므로 900자 조각의 배열로 반환한다. 번역 확장이 원문을 덮어쓰면 버튼을 누르기 전에 MutationObserver를 걸어 삽입 시점의 원문을 저장한다. 봇 확인·로그인 화면이 뜨면 풀지 않고 ③으로 간다(검증 사례 9960 5편·2183 2편, 2026-12). 업무 데스크톱에서 Agent Reach가 없을 때도 이 경로를 쓴다.
+  ③ Chrome 연결이 없거나 자막이 없는 영상: 수집 단계 안에서 바로 사용자에게 요청한다. 결과 보고 끝의 비차단 요청으로 미루지 않고, 질문지 작성 전이면 질문지 확정 전에 받는다. 요청 문구에는 영상 제목·URL·게시일·길이와 받는 방법 1줄을 넣는다 — 'Gemini Neon 앱에서 이 영상 transcript를 받아 붙여넣기, 또는 YouTube 영상 아래 …더보기 → 스크립트 표시 → 전체 복사 후 붙여넣기'. Gemini Neon(Gemini 4 Neon 모델)은 사용자가 모바일 Gemini 앱에서 직접 실행하는 경로이고 Claude가 화면을 조작하지 않는다. `agent-delegate`에 gemini 위임이 생기면 그 경로를 먼저 쓴다. 답을 기다리는 동안 다른 수집은 계속한다.
+  ④ 사용자가 붙여넣으면 원문(일본어·타임스탬프 포함)에서 추천 영상 목록 같은 페이지 노이즈만 잘라 IR 폴더에 `{Ticker}_{분기}_briefing_script_ja_{YYYYMMDD}.txt`로 저장한다. 신뢰도는 자동자막과 같다("신뢰도 중 — 숫자·고유명사는 PDF 대조").
   - 응답이 없고 오디오를 받을 수 있는 환경이면 `_shared/audio-transcript.md` '오디오·영상 transcript' 경로(음성 인식)로 받는다. 링크·제목·게시일만 기록하는 것은 이것까지 안 됐을 때의 마지막 폴백이다.
 - 대상 2~4번이 429·자막 없음·Agent Reach 없음이면 그 영상은 링크·제목·게시일만 `수집_요약.txt`에 기록하고 넘어간다(재시도 1회 이내, 음성 인식 안 함). 자막을 못 받은 2번 영상 URL은 결과 보고의 비차단 요청에 "Gemini Notebook 소스 추가 후보"로 모은다(industry_video.md 경로 2, 공통 규칙 §2 — 사용자가 Notebook 소스로 넣어 분석하는 경로로, 위 Gemini Neon transcript 요청과는 다르다).
 
@@ -794,7 +794,7 @@ zip 및 브라우저 직접 다운로드분 (사용자 다운로드 폴더 — �
 - (egress 차단 클라우드 세션) PDF 원본 미업로드 — 데스크톱에서 `ir-collertor`로 {종목코드}를 실행해 {종목 폴더 링크}/IR/에 수집 필요
  
 ### 영상·X (§4-6)
-- 자막 확보 N건(경로: Agent Reach / Gemini Neon / 사용자 제공 / 음성 인식) / 사용자에게 요청한 영상 목록 / 링크만 M건(사유: 429·자막 없음·실행 환경) / Gemini Notebook 추가 후보 URL(Neon 요청과 별개)
+- 자막 확보 N건(경로: Agent Reach / Chrome 스크립트 패널 / Gemini Neon / 사용자 제공 / 음성 인식) / 사용자에게 요청한 영상 목록 / 링크만 M건(사유: 429·자막 없음·실행 환경) / Gemini Notebook 추가 후보 URL(Neon 요청과 별개)
 - X 확인: Grok / 폴백(Chrome) / skip — 비용 $X (이번 달 누계 $Y)
 
 ### 레지스트리 승격 후보

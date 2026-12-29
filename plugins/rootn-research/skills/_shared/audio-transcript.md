@@ -3,7 +3,7 @@
 > `_shared/common-rules.md` §9에서 원문 그대로 옮겼다. 오디오·영상 전사 때만 읽는다. 업로드·검증은 `_shared/collect-upload.md` §9·common-rules §4.
 
 ## 9. 오디오·영상 transcript
-- **오디오·영상 transcript (팟캐스트·인터뷰·설명회 — Claude가 음성에서 만드는 전사본)**: 공개 팟캐스트·오디오는 아래 경로가 1순위다. YouTube 영상은 자막(Agent Reach)·사용자 제공(Gemini Neon 등, jp-research-collector §4-6)이 안 될 때의 폴백으로 쓴다.
+- **오디오·영상 transcript (팟캐스트·인터뷰·설명회 — Claude가 음성에서 만드는 전사본)**: 공개 팟캐스트·오디오는 아래 경로가 1순위다. YouTube 영상은 자막(Agent Reach, 연결된 Chrome의 스크립트 패널)·사용자 제공(Gemini Neon 등, jp-research-collector §4-6)이 안 될 때의 폴백으로 쓴다.
   - 찾기: Apple Podcasts 링크면 show id로 `https://itunes.apple.com/lookup?id=<id>` → `feedUrl` → RSS의 해당 에피소드 `enclosure`(mp3). RSS에 `podcast:transcript` 태그가 있으면 그것부터 쓴다. 에피소드 검색은 `https://itunes.apple.com/search?term=<q>&media=podcast&entity=podcastEpisode&limit=200`(키 불필요, releaseDate·trackTimeMillis·episodeUrl).
   - 받기: `curl -L`. 클라우드 세션에서 itunes·anchor.fm·cloudfront·megaphone·podtrac·libsyn·acast·art19·blubrry·huggingface 접속 확인(2026-12-15). YouTube는 클라우드에서 봇 차단('Sign in to confirm')이라 자막·오디오 모두 안 된다 → 데스크톱 Agent Reach 또는 사용자 제공. 원본 오디오는 용량 때문에 Drive에 올리지 않고 링크만 머리말에 남긴다.
   - 전사: `pip install --break-system-packages faster-whisper` → `WhisperModel("small.en", device="cpu", compute_type="int8", cpu_threads=<코어수>)`, `transcribe(beam_size=1, vad_filter=True, language="en", initial_prompt=<출연자·핵심 고유명사>)`. 일본어 등은 다국어 small/medium + `language` 지정. 파일 경로를 넘겨 `TypeError: open() got an unexpected keyword argument 'metadata_errors'`(설치된 av 버전 충돌)가 나면 ffmpeg로 16kHz mono s16le 디코딩한 numpy float32 배열을 넘긴다. 2코어에서 75분 오디오가 약 11분(small.en) — 백그라운드로 돌리고 진행만 확인한다.
