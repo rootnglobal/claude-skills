@@ -1,6 +1,6 @@
 ---
 name: jp-research-collector
-version: 261230
+version: 261230b
 description: "일본 종목 리서치 자료 수집 스킬: Kabutan·Minkabu·株予報Pro 컨센서스, 四季報 독자예상, 공식 IR 결산설명자료 PDF, Shared Research·IR Agents 취재노트·개인투자자 IR Q&A·YouTube 설명회/인터뷰 자막·X 반응을 모아 종목명_티커_YYMM 폴더로 정리. 트리거: 일본 종목 리서치, 일본주 자료 수집, 日本株リサーチ, 株探, 四季報, Shared Research, 일본 결산설명회, 유튜브 자막, X 반응, 4자리 코드와 자료 요청."
 ---
 
@@ -574,7 +574,7 @@ Kabu Berry: https://kabuberry.com/ (행사 목록) + YouTube "KabuBerry Channel"
 2. Q&A 전문이 note 등 텍스트로 공개된 경우 → `get_page_text` 추출 →
    `kabuberry_qa_YYYY-MM.txt` / `shonan_qa_YYYY-MM.txt` (참가 회사 IR note에 올라오는
    경우가 많음: 예 `note.com/{회사}_ir`)
-3. 영상만 있는 경우 → §4-6(a) 대상 3번으로 넘겨 자막을 시도한다. Agent Reach가 없는 환경이면 링크·행사일·제목만 `수집_요약.txt`에 기록한다(음성 인식은 하지 않음).
+3. 영상만 있는 경우 → §4-6(a) 대상 3번으로 넘겨 자막을 시도한다. Agent Reach·연결된 Chrome이 모두 없으면 링크·행사일·제목만 `수집_요약.txt`에 기록한다(음성 인식은 하지 않음).
 
 ### 4-6. 영상·X 채널 — YouTube 자막 + X 반응 (보조, 신뢰도 표기)
 
@@ -585,7 +585,7 @@ IR PDF·transcript에 없는 경영진 육성 발언과 시장 반응을 보완�
 **(a) YouTube 자막** — 명령·파일 처리·실패 처리는 `value-chain-scan` 스킬 references 폴더의 `industry_video.md` 경로 1을 따른다(로컬 실행 시 형제 스킬 폴더 `../value-chain-scan/`).
 - 대상(종목당 최대 8개, 우선순위 순):
   1. 회사 공식 결산설명회·사업설명회 동영상(회사 `irmovie`·IR 이벤트 페이지 링크 → 공식 YouTube 채널). 최근 2년. CapIQ·ログミー 등 텍스트 transcript가 이미 있는 분기만 빼고, 사용자가 따로 말하지 않아도 전부 받아 `IR/`에 저장한다(사용자 지시 2026-12-22). 링크는 회사 IR 목록 JSON·IR 뉴스의 '動画' 항목에도 있다(예: `vspm.irstreet.com` 중계 페이지 HTML 안의 `youtu.be/` 주소)
-     - 회사 IR 페이지가 eir-parts 등 JS 위젯이라 WebFetch로 동영상 링크가 안 보이면 キタイシホン `https://kitaishihon.com/company/{code}/ir-meeting`에서 결산설명 동영상 목록을 본다(로그인 없이 열람, 검증 사례 5599, 2026-12). 유튜브 호스팅이면 자막은 업무 데스크톱 Agent Reach 또는 위 절차로 받는다.
+     - 회사 IR 페이지가 eir-parts 등 JS 위젯이라 WebFetch로 동영상 링크가 안 보이면 キタイシホン `https://kitaishihon.com/company/{code}/ir-meeting`에서 결산설명 동영상 목록을 본다(로그인 없이 열람, 검증 사례 5599, 2026-12).
      - 회사 IR 페이지·キタイシホン에 영상 링크가 없으면 東証IRムービー・スクエア(TSE IR MOVIE SQUARE) YouTube 채널을 본다 — 기관투자자용 결산설명회 영상이 올라온다(`{日本語社名} 決算説明動画 東証IRムービー・スクエア` 또는 채널 내 검색, 검증 사례 5599, 2026-11).
   2. 社長·CFO 인터뷰·IR 대담(日経CNBC·テレ東BIZ·IRTV·日興アイ・アール 등 미디어 채널, 회사 채널). 최근 12개월. 회사 IR 뉴스에 실린 것은 1번과 같이 기본으로 저장한다
   3. Kabu Berry·湘南 등 개인투자자 IR 세미나 영상(§4-5에서 텍스트 Q&A를 못 찾았을 때)
@@ -594,16 +594,16 @@ IR PDF·transcript에 없는 경영진 육성 발언과 시장 반응을 보완�
 - 자막 JSON은 파일로 받고 Python으로 본문만 txt로 저장한다(세션에 통째로 붙이지 않음, 공통 규칙 §14). 파일 첫 줄에 영상 URL·채널·게시일·자막 종류(수동/자동)·신뢰도. 자동자막은 "신뢰도 중 — 숫자·고유명사는 PDF 대조".
 - **대상 1번(공식 설명회 영상)에 텍스트 transcript(CapIQ·IR 페이지·ログミー·magicalir)가 없을 때** — 질문지 품질에 바로 영향을 주므로 링크만 남기고 끝내지 않는다. 순서:
   ① 업무 데스크톱·Mac mini: Agent Reach로 YouTube 자막(위 절차).
-  ② ①이 안 되는 세션(모바일·클라우드·Agent Reach 실패·429): **Chrome 스크립트 패널** — 클라우드 셸(yt-dlp)과 클라우드 브라우저는 YouTube 봇 확인에 막히므로 연결된 사용자 Chrome(`mcp__claude-in-chrome__*`)을 쓴다. 영상 페이지에서 설명란 '더보기' → '스크립트 표시'를 `javascript_tool`로 누르고, `ytd-transcript-segment-renderer, transcript-segment-view-model`의 텍스트를 모아 머리말(URL·채널·게시일·자막 종류·신뢰도)과 함께 Blob txt로 다운로드한다. 다운로드 폴더가 Drive와 동기화되면 `search_files`로 찾아 `copy_file`로 `IR/`에 넣는다. 한 탭에서 연속 다운로드하면 두 번째부터 저장되지 않으므로 영상마다 새 탭을 쓴다. 도구 출력으로 본문을 볼 때는 문자열 하나가 1,000자에서 잘리므로 900자 조각의 배열로 반환한다. 번역 확장이 원문을 덮어쓰면 버튼을 누르기 전에 MutationObserver를 걸어 삽입 시점의 원문을 저장한다. 봇 확인·로그인 화면이 뜨면 풀지 않고 ③으로 간다(검증 사례 9960 5편·2183 2편, 2026-12). 업무 데스크톱에서 Agent Reach가 없을 때도 이 경로를 쓴다.
+  ② ①이 안 되는 세션(모바일·클라우드·Agent Reach 실패·429): **Chrome 스크립트 패널** — 클라우드 셸(yt-dlp)과 클라우드 브라우저는 YouTube 봇 확인에 막히므로 연결된 사용자 Chrome(`mcp__claude-in-chrome__*`)을 쓴다. 영상 페이지에서 설명란 '더보기' → '스크립트 표시'를 `javascript_tool`로 누르고, `ytd-transcript-segment-renderer, transcript-segment-view-model`의 텍스트를 모아 머리말(URL·채널·게시일·자막 종류·신뢰도)과 함께 Blob txt로 다운로드한다. 다운로드 폴더가 Drive와 동기화되면 `search_files`로 찾아 `copy_file`로 `IR/`에 넣는다. 한 탭에서 연속 다운로드하면 두 번째부터 저장되지 않으므로 영상마다 새 탭을 쓴다. 본문을 도구로 읽을 때는 article 요소에 넣고 `get_page_text`(max_chars 120000)로 한 번에 받는다. 추출 전에 Chrome 자동번역을 끄고(켜져 있으면 앞부분이 한국어로 섞임), 그래도 번역 확장이 원문을 덮어쓰면 버튼을 누르기 전에 MutationObserver로 삽입 시점의 원문을 저장한다. 영상 제목·종류는 IR 페이지 라벨이 아니라 자막 첫머리로 확인한다(사업설명회 링크가 결산설명회 영상이었던 사례). 봇 확인·로그인 화면이 뜨면 풀지 않고 ③으로 간다(검증 사례 9960 5편·2183 2편, 2026-12). 업무 데스크톱에서 Agent Reach가 없을 때도 이 경로를 쓴다.
   ③ Chrome 연결이 없거나 자막이 없는 영상: 수집 단계 안에서 바로 사용자에게 요청한다. 결과 보고 끝의 비차단 요청으로 미루지 않고, 질문지 작성 전이면 질문지 확정 전에 받는다. 요청 문구에는 영상 제목·URL·게시일·길이와 받는 방법 1줄을 넣는다 — 'Gemini Neon 앱에서 이 영상 transcript를 받아 붙여넣기, 또는 YouTube 영상 아래 …더보기 → 스크립트 표시 → 전체 복사 후 붙여넣기'. Gemini Neon(Gemini 4 Neon 모델)은 사용자가 모바일 Gemini 앱에서 직접 실행하는 경로이고 Claude가 화면을 조작하지 않는다. `agent-delegate`에 gemini 위임이 생기면 그 경로를 먼저 쓴다. 답을 기다리는 동안 다른 수집은 계속한다.
-  ④ 사용자가 붙여넣으면 원문(일본어·타임스탬프 포함)에서 추천 영상 목록 같은 페이지 노이즈만 잘라 IR 폴더에 `{Ticker}_{분기}_briefing_script_ja_{YYYYMMDD}.txt`로 저장한다. 신뢰도는 자동자막과 같다("신뢰도 중 — 숫자·고유명사는 PDF 대조").
+  ④ 사용자가 붙여넣으면 원문(일본어·타임스탬프 포함)에서 추천 영상 목록 같은 페이지 노이즈만 잘라 IR 폴더에 `{Ticker}_{분기}_briefing_script_ja_{YYYYMMDD}.txt`로 저장한다. 신뢰도는 자동자막과 같다.
   - 응답이 없고 오디오를 받을 수 있는 환경이면 `_shared/audio-transcript.md` '오디오·영상 transcript' 경로(음성 인식)로 받는다. 링크·제목·게시일만 기록하는 것은 이것까지 안 됐을 때의 마지막 폴백이다.
-- 대상 2~4번이 429·자막 없음·Agent Reach 없음이면 그 영상은 링크·제목·게시일만 `수집_요약.txt`에 기록하고 넘어간다(재시도 1회 이내, 음성 인식 안 함). 자막을 못 받은 2번 영상 URL은 결과 보고의 비차단 요청에 "Gemini Notebook 소스 추가 후보"로 모은다(industry_video.md 경로 2, 공통 규칙 §2 — 사용자가 Notebook 소스로 넣어 분석하는 경로로, 위 Gemini Neon transcript 요청과는 다르다).
+- 대상 2~4번이 429·자막 없음이거나 Agent Reach·연결된 Chrome이 모두 없으면 그 영상은 링크·제목·게시일만 `수집_요약.txt`에 기록하고 넘어간다(재시도 1회 이내, 음성 인식 안 함). 자막을 못 받은 2번 영상 URL은 결과 보고의 비차단 요청에 "Gemini Notebook 소스 추가 후보"로 모은다(industry_video.md 경로 2, 공통 규칙 §2 — 사용자가 Notebook 소스로 넣어 분석하는 경로로, 위 Gemini Neon transcript 요청과는 다르다).
 
 **(b) X 반응** — `agent-delegate` §5-2 Grok `x_search`로 종목당 1회(작업당 상한 공유, task id `jprc_{코드}_{YYMMDD}`). Agent Reach의 X 채널(실험·로그인)은 쓰지 않는다.
 - 한 프롬프트에 모두: 日本語社名·영문사명·코드·$티커 표기, 기간 최근 3개월(결산 직후면 결산일 전후 2주 강조), 찾을 것 = 회사 공식 계정 공지(신제품·이벤트), 실적·가이던스 반응, 제품·서비스 평판, 주요 논쟁·우려, 영향력 있는 계정의 주장.
 - 출력 `x_check_{YYMM}.md`: 회사 공식 / 전문가 의견 / 커뮤니티 추측으로 구분하고 항목마다 게시물 URL·날짜. 커뮤니티 항목은 "신뢰도 낮음". 호출 비용(`cost_usd`)과 이번 달 누계(`month_usd`)를 파일 끝과 결과 보고에 적는다.
-- 폴백(Grok 불가 세션): `feed_store`에 이 종목의 x 행이 있으면 그 적재분을 요약에 쓰고 "적재분(기간)"이라고 적는다. 없고 Chrome에 X 로그인 상태면 검색 1~2회(`{日本語社名} OR {코드}`, 최신순)로 상위 게시물만 요약해 같은 파일명으로 저장하고 "폴백(Chrome)" 표기. 로그인 안 돼 있으면 skip하고 보고.
+- 폴백(Grok 불가 세션): `feed_store`에 이 종목의 x 행이 있으면 그 적재분을 요약에 쓰고 "적재분(기간)"이라고 적는다. 없고 Chrome에 X 로그인 상태면 검색 1~2회(`{日本語社名} OR {코드}`, 최신순. 사명이 스포츠팀 이름 등과 같으면 제품어(半導体·磁石 등)를 AND로 붙인 검색을 먼저)로 상위 게시물만 요약해 같은 파일명으로 저장하고 "폴백(Chrome)" 표기. Chrome X 검색이 1회 멈추면 다시 하지 않고 다른 LLM 요청(`_shared/llm-handoff.md`)으로 넘긴다(클라우드 세션 2회 모두 멈춤, 2026-12). 로그인 안 돼 있으면 skip하고 보고.
 
 **(c) 커뮤니티 게시판** — Yahoo!ファイナンス 掲示板(종목코드별)과 みんかぶ 掲示板. 최근 3개월 상위 글의 논점 요약과 월별 게시물 수 추이를 `board_check_{YYMM}.md`로 남긴다.
 - 적재분 먼저: `feed_store`에 이 종목의 community 행이 있으면 그 기간은 다시 받지 않는다(`_shared/collect-upload.md` §1).

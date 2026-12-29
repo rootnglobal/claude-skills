@@ -23,7 +23,7 @@ Investment Research/                         (루트, folderId 고정 — search
 
 ## 산출물 저장
 - `create_file`/`copy_file` 로 `Model/` 폴더에 업로드.
-- 파일명: `[티커]_[종목명]_Model_v[YYMMDD].xlsx`, 메모는 `..._Memo_v[YYMMDD].md`.
+- 파일명: `[티커]_[종목명]_Model_v[YYMMDD].xlsx`, 메모(사용자가 요청한 경우)는 `..._Memo_v[YYMMDD].md`.
 - 기존 버전은 덮어쓰지 말고 버전 태그로 누적.
 
 ## AI 리서치(Gemini/GPT) 입력 규칙

@@ -1,6 +1,6 @@
 ---
 name: financial-model-builder
-version: 261204b
+version: 261230
 description: "Bloomberg Excel 템플릿 위에 종목 financial model을 만드는 스킬: IR·셀사이드·뉴스·웹 리서치를 통합해 지역·제품·고객 segment별 매출/이익, 수출입·수주잔고 등 선행지표, 성장 원천(매출·mix·마진)과 가속·지속성을 숫자로 분해. 한·미·일·중 지원. 트리거: 재무모델, financial model, 실적 모델, segment 분해, growth 분해, 어닝 모델, 수주잔고 모델."
 ---
 
@@ -109,15 +109,15 @@ Drive 폴더/파일 접근은 Google Drive MCP 도구(`search_files`, `get_file_
 
 bridge와 growth-delta는 **하드코딩이 아니라 Excel 수식**으로 깐다. 감사 가능하고, 사용자가 가정을 바꾸면 즉시 재계산되도록. 분석 정의(수식)는 `references/analytics-framework.md` 참고.
 
-### 5. 1페이지 메모
-`assets/memo_template.md` 를 채워 투자 논리 요약 메모를 만든다: 성장의 원천 한 줄, 지속성 판단(후행 vs 선행), 핵심 리스크, 다음 확인 포인트. 모델의 결론을 빠르게 전달하는 용도.
-- **결론 문장은 재계산 후에 쓴다**: recalc(`xlsx` 스킬의 recalc 스크립트, 환경 따라 경로 탐색)로 시나리오 선택 셀을 1·2·3으로 바꿔 각각 재계산하고, 그 출력 숫자로 Dashboard 결론·Memo를 쓴다. 이유: 재계산 전 초안에 쓴 지역 기여도·원자재 가격 방향이 재계산 결과와 반대였던 사례가 있다(5857).
+### 5. 결론 (Dashboard·Summary 시트)
+모델의 결론 — 성장의 원천 한 줄, 지속성 판단(후행 vs 선행), 핵심 리스크, 다음 확인 포인트 — 은 Dashboard·Summary 시트에 적는다. 별도 1페이지 메모(md, `assets/memo_template.md`)는 사용자가 요청할 때만 만든다(2026-12 작업에서 Summary 시트의 핵심 판단으로 대신함).
+- **결론 문장은 재계산 후에 쓴다**: recalc(`xlsx` 스킬의 recalc 스크립트, 환경 따라 경로 탐색)로 시나리오 선택 셀을 1·2·3으로 바꿔 각각 재계산하고, 그 출력 숫자로 Dashboard·Summary 결론을 쓴다. 이유: 재계산 전 초안에 쓴 지역 기여도·원자재 가격 방향이 재계산 결과와 반대였던 사례가 있다(5857).
 - 실적 이벤트 전 판단(선진입 여부 등)이 목적이면 **가이던스 이력**(기초→상향 시점·폭, 실적/최종 가이던스, 최소 5~10년)과 **발표일 주가 반응**(d1·d5, 신가이던스 vs 컨센 대비)을 표로 붙이고, 신가이던스 예상치를 과거 상향 패턴으로 2~3가지 방법으로 산출해 컨센과 비교한다.
 
 ### 6. 저장 + 검증
-- 모델과 메모를 Drive `Model/` 폴더에 저장한다 (파일명: `[티커]_[종목명]_Model_v[YYMMDD].xlsx`).
-  - 업로드 경로·base64 한도(≲30KB)·md5·`testzip` 검증은 `_shared/collect-upload.md` §9를 따른다. 모델 xlsx는 보통 한도를 넘으므로 방법 D 또는 동기화 폴더/수동 업로드(실패 항목 flag). 메모(.md)는 base64 대신 `textContent`로 `Model/`에 올린다.
-- **검증**: segment 합계 = 전사 매출 일치, bridge 합계 = 실제 ΔRevenue 일치, 출처 없는 셀 0개. 불일치는 메모에 명시한다.
+- 모델을 Drive `Model/` 폴더에 저장한다 (파일명: `[티커]_[종목명]_Model_v[YYMMDD].xlsx`).
+  - 업로드 경로·base64 한도(≲30KB)·md5·`testzip` 검증은 `_shared/collect-upload.md` §9를 따른다. 모델 xlsx는 보통 한도를 넘으므로 방법 D 또는 동기화 폴더/수동 업로드(실패 항목 flag). 메모 md를 만든 경우 base64 대신 `textContent`로 `Model/`에 올린다.
+- **검증**: segment 합계 = 전사 매출 일치, bridge 합계 = 실제 ΔRevenue 일치, 출처 없는 셀 0개. 불일치는 Dashboard·Summary에 명시한다.
   - Sheets 운영모델은 검산 탭 표준 목록·切捨 허용오차(n−1)·동결 스냅샷 재현을 `references/sheet-model-ledger.md` §2로 돌린다.
 
 ### 운영 노트 (v261014 — 검증 사례: 5801, 2026-10)
@@ -128,6 +128,10 @@ bridge와 growth-delta는 **하드코딩이 아니라 Excel 수식**으로 깐�
   - 결산설명회 차트 수치(회수량·구성비 등)는 이미지라 pdftotext에 안 잡힌다 → 해당 페이지를 `pdftoppm`으로 렌더해 읽고 셀 근거에 "pX 차트"로 적는다.
   - `build_model.py`(BBG 3-statement 전제) 대신 openpyxl 커스텀 빌더를 쓰되 시트 구성은 유지: Dashboard / Inputs(Base·Bull·Bear + CHOOSE 선택열) / Annual / Quarterly(FY=SUM, 연간 tie-out 검산행) / 세그먼트 빌드 / Sensitivity / Questions / Sources / Memo.
   - 매출유형이 뚜렷한 소형 모델은 '매출유형별 증분 마진 브리지'(전년 OP + Σ매출변화×증분마진 − 고정비 인플레)가 3-statement보다 적합했다. 증분마진은 과거 2구간 실제치로 보정하고 시나리오 선택 셀 1개로 연동한다.
+  - 수주잔고형 회사는 '지역별 기초잔고 × 분기 소화율 + 대형 수주 별도 인식률'로 매출을 만들고, 유보의 잔존수행의무 '1년 내 인식 비율'로 회사 계획을 교차 점검한다(계획 매출 ÷ 1년 내 인식 예정액을 과거 배수와 비교, 2026-12).
+  - 대형 수주 공시 금액과 잔고 순증의 차이는 경과일수 × 추정 매출로 먼저 검산한다. 차이가 그 기간 매출로 설명되면 취소로 해석하지 않는다.
+  - 인건비형 회사의 증분 마진은 전 구간 고정값으로 두지 않는다. 1인당 매출 상한을 넘는 구간은 채용·외주비를 따로 두고, 비용식은 과거 3개년 매출을 넣는 백테스트 시트로 점검한다.
+- **시나리오 구현**: 선택 셀 1개 + 시나리오별 계산 시트 3장(같은 배치)을 두면 세 결과가 항상 살아 있어 값 붙여넣기가 필요 없다. 선택 셀을 바꿔 재계산한 뒤 검산 시트가 모두 OK인지 확인한다(2026-12).
 - **분기 nowcast 모드**(사용자가 특정 분기를 강조할 때): 회사가 1H 가이던스를 공시하면 `내재 Q2 = 1H − Q1 실적`을 기준선으로 두고, 세그먼트별 `Q1 실적 → 드라이버별 QoQ Δ(Bear/Base/Bull) → Q2E` 브리지 시트를 만든다. 각 Δ 옆에 근거(회사 Q&A·무역통계·피어·대만 월매출)와 tier를 달고, 시나리오 선택 셀 하나로 Quarterly→Annual→Segment가 연동되게 한다. 비교열: 회사 내재 / 컨센(1H 컨센−Q1 포함) / 셀사이드 / 전년.
 - **IR 미팅 연계 모드**(사용자가 미팅 전에 모델을 요청할 때): 회사 서면 사전 답변·설명회 Q&A는 tier 1(회사)로 Inputs 근거에 직접 인용한다. 모델 빌드 중 공시로 알 수 없고 가정 영향이 큰 변수만 `Questions` 시트(=Key_Unknowns)에 적는다 — 컬럼: IR 질문 번호, 질문(KO/JA), 모델 영향(어느 셀), 영향 규모, 콜 시트 중복 여부. 이 시트를 `ir-question-prep`에 넘긴다. 콜 시트가 이미 있으면 별도 시간 블록을 만들지 말고 "M. 모델 가정 확인 — 해당 번호 답변 직후 끼워서" 표로 넣는다(끼울 곳 번호 표기, 숫자 질문은 2단 구조). 예: 매출유형별 GP, 자사/타사 제품 비중, RPO 증가, 실효세율(검증 사례 3040).
 - **xlsx 텍스트 셀은 '='로 시작하지 않게**: openpyxl은 '='로 시작하는 문자열을 수식으로 저장해 메모·노트 셀이 #VALUE!가 된다. 노트에 산식을 적을 때는 '산식: =A+B'처럼 앞에 설명어를 붙인다(빌드 스크립트 공통, 검증 사례 3040).
@@ -135,7 +139,7 @@ bridge와 growth-delta는 **하드코딩이 아니라 Excel 수식**으로 깐�
 
 ## 산출물 요약
 1. **Excel 모델** — 위 7개 탭, 라이브 수식, 셀별 출처
-2. **1페이지 메모** — growth delta + 지속성 결론
+2. **결론** — growth delta + 지속성 결론(Dashboard·Summary 시트. 1페이지 메모 md는 요청 시)
 
 ## 참고 파일
 - `references/source-hierarchy.md` — 소스 위계·인용 규칙 (반드시 숙지)
@@ -145,7 +149,7 @@ bridge와 growth-delta는 **하드코딩이 아니라 Excel 수식**으로 깐�
 - `references/model-structure.md` — 정통 sell/buy-side 분기+연간·bottom-up 링크 구조 (참고 모델 패턴)
 - `references/sheet-model-ledger.md` — Google Sheets 운영모델: 입력 원장/계산/검산 3층, 검산 목록, 단신·월차 파싱, 점유율·달력·경로 분해, 비용 브리지, Forecast_Log, Sheets MCP 효율
 - `assets/inputs_schema.json` — 모델 입력 스키마
-- `assets/memo_template.md` — 1페이지 메모 템플릿
+- `assets/memo_template.md` — 1페이지 메모 템플릿(사용자가 요청할 때만)
 
 ## 멀티 지역
 한국(DART), 미국(SEC EDGAR), 일본(EDINET), 중국(CNINFO) 모두 지원. 지역별 공시 소스·segment 공개 관행 차이는 `references/data-room.md` 의 "지역별 노트" 참고. 일본 종목은 `jp-research-collector`, 한국 종목은 `ir-collertor`·`fnguide-report-downloader` 스킬의 산출물을 입력으로 재사용할 수 있다.

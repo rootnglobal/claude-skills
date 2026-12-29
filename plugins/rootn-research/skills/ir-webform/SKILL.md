@@ -1,6 +1,6 @@
 ---
 name: ir-webform
-version: 261222
+version: 261230
 description: "한·일·중·미 상장사 IR 문의 웹폼을 찾아 Claude in Chrome으로 IR 미팅 요청을 작성·제출하는 스킬(확인 화면 대조 후 기본 제출). 공개 IR 이메일이 없고 웹폼만 있으면 되묻지 말고 바로 실행. 트리거: 웹폼, 폼 작성, 문의 양식, 컨택 폼, contact form, IR 문의, 투자자 문의."
 ---
 
@@ -312,4 +312,4 @@ Best regards,
 
 ## 참조: 검증 사례
 
-같은 회사·같은 폼 플랫폼(SPIRAL·MW WP Form·Next.js 등)을 다시 만나면 `references/verified_cases.md`(2026-11, 공통 규칙 §7 예외 — 실존 URL)에서 해당 행을 찾아 읽는다.
+같은 회사·같은 폼 플랫폼(SPIRAL·MW WP Form·Next.js·HubSpot 등)을 다시 만나면 `references/verified_cases.md`(2026-11, 공통 규칙 §7 예외 — 실존 URL)에서 해당 행을 찾아 읽는다.

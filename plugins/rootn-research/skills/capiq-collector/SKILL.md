@@ -1,6 +1,6 @@
 ---
 name: capiq-collector
-version: 261223
+version: 261230
 description: "S&P Capital IQ에서 Claude in Chrome으로 종목 자료를 수집하는 스킬: 어닝콜 transcript 최근 2년→IR/transcripts/, 셀사이드 리포트→리서치/, 컨센서스 상세 Excel→리서치/consensus/, Key Developments·comps(요청 시). CapIQ 로그인 필요. 트리거: CapIQ, Capital IQ, 캡아이큐, transcript 받아줘, CapIQ 컨센서스/셀사이드. 파이프라인·jp-research-collector에서도 호출."
 ---
 
@@ -22,7 +22,7 @@ description: "S&P Capital IQ에서 Claude in Chrome으로 종목 자료를 수�
    **자동 로그인 시도 금지**. 즉시 사용자에게 로그인 요청 후 중단. (fail-fast)
 3. 대상 종목의 Drive 폴더(`Investment Research/[영문명 (코드)]/`)가 없으면 생성한다
    (drive-folder-organizer 규칙 준수).
-4. **클라우드 세션이면 시작 시 폴더 연결부터 요청** — CapIQ 다운로드는 PC 다운로드 폴더(Drive 연동)에 저장되지만 8분 내 Drive 검색에 안 잡힌 사례가 있어(2026-12, 동기화 지연 또는 다른 계정) 폴더 연결 없이는 다운로드 검증이 불가하다. 사용자 기본 방침이 '폴더 연결 항상 허용'이므로 묻지 않고 바로 `device_request_folder_access`로 다운로드 폴더와 `Desktop\Drive`(업로드 미러, `references/capiq-paths.md` §5) 두 곳을 요청한다. auto mode 분류기가 1회 거부할 수 있다 → 사용자에게 채팅으로 허용 의사를 밝혀 달라고 한 뒤 1회 재요청한다(사용자가 앱에서 직접 연결했으면 재요청하지 않는다). 연결이 안 되면 다운로드는 '검증 불가'로 보고하고 목록 인벤토리를 산출한다(셀사이드 본문은 docviewer `get_page_text` 텍스트로 보관할 수 있다, capiq-paths §6).
+4. **클라우드 세션이면 시작 시 폴더 연결부터 요청** — CapIQ 다운로드는 PC 다운로드 폴더(Drive 연동)에 저장되지만 8분 내 Drive 검색에 안 잡힌 사례가 있어(2026-12, 동기화 지연 또는 다른 계정) 폴더 연결 없이는 다운로드 검증이 불가하다. 사용자 기본 방침이 '폴더 연결 항상 허용'이므로 묻지 않고 바로 `device_request_folder_access`로 다운로드 폴더와 `Desktop\Drive`(업로드 미러, `references/capiq-paths.md` §5) 두 곳을 요청한다. auto mode 분류기가 1회 거부할 수 있다 → 사용자에게 채팅으로 허용 의사를 밝혀 달라고 한 뒤 1회 재요청한다(사용자가 앱에서 직접 연결했으면 재요청하지 않는다). 연결이 안 되면 다운로드는 '검증 불가'로 보고하고 목록 인벤토리를 산출한다(셀사이드 본문·transcript 전문은 docviewer `get_page_text` 텍스트로 보관할 수 있다, capiq-paths §6·§2-2의 5).
 
 ## 1. 수집 대상 — 기본 수집 세트(요청 없어도 전부 수집)
 
@@ -44,7 +44,7 @@ description: "S&P Capital IQ에서 Claude in Chrome으로 종목 자료를 수�
 ### B. route-only (기본 스킵, 명시 요청 시 수집)
 | 데이터 | route | 비고 |
 |---|---|---|
-| Business Relationships / Supply Chain | (네비 onClick, 직접 URL) | `<table>` 유무 미검증 |
+| Business Relationships / Supply Chain | `customers?id=` / `suppliers?id=` | Customers = iframe 안 표, Suppliers 빈 화면(capiq-paths §9) |
 | Transactions (M&A·자금조달 이력) | (네비 onClick) | 미검증 |
 | Corporate Issuance (발행 이력) | (네비 onClick) | 미검증 |
 | Peer Comps | `peerAnalyticsMain?id=` | 커스텀 그리드(비-`<table>`)·export X → 자동 비신뢰 |
@@ -78,6 +78,7 @@ description: "S&P Capital IQ에서 Claude in Chrome으로 종목 자료를 수�
 3. 각 transcript를 Word(우선) 또는 PDF로 다운로드. 파일명:
    `[YYYY-MM-DD]_transcript_[Qn_FYyy].docx` (ASCII).
 4. 다운로드 실패 항목은 개별 기록(항목·사유·링크).
+5. **PC 다운로드 없이 전문 받기(폴백 — 폴더 미연결·다운로드 실패 시)**: 행의 문서번호(mid, capiq-paths §2)로 `https://www.capitaliq.spglobal.com/apisv3/spg-webplatform-core/docviewer?mid=<mid>`를 탭 여러 개에 먼저 띄우고 20~25초 뒤에 읽는다(한 탭에서 await로 오래 기다리면 45초 제한에 걸린다). `get_page_text`는 약 5만 자에서 잘리므로 본문을 48,000자씩 article 요소에 넣어 나눠 받고, 끝의 S&P 면책문까지 왔는지로 완결을 확인한다. 브라우저 자동번역이 켜져 있으면 일문 앞뒤에 한국어가 섞이므로 그 사실을 파일 머리에 적는다. 임시로 쓴 localStorage 키와 탭은 끝나면 지운다(2026-12-23).
 
 ### 2-3. 셀사이드 리포트 (우선순위 2)
 1. Research 탭 → 대상 종목 필터, 기간 2년.
@@ -89,6 +90,7 @@ description: "S&P Capital IQ에서 Claude in Chrome으로 종목 자료를 수�
 1. Estimates 탭 → Consensus Detail / Estimates Revisions / Segment Estimates.
 2. 화면 덤프(capiq-paths §9 일괄 덤프)를 1차로 받고, Excel export는 1회만 시도한다(팝업 차단 경고·항목 미검출 사례, capiq-paths §4).
 3. 파일명: `[티커]_capiq_consensus_[YYYYMMDD].xlsx` 등.
+4. 컨센서스·주주 표는 읽은 즉시 작업 폴더에 TSV로 저장한다. 저장 없이 진행했다가 엑셀을 만들 때 출처를 못 찾아 화면을 다시 연 사례가 있다(2026-12).
 
 ### 2-5. Drive 업로드
 - 표준 구조 `Investment Research/[영문명 (코드)]/{IR/transcripts/, 리서치/, 리서치/consensus/}`.

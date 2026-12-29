@@ -1,12 +1,12 @@
 ---
 name: company-primer
-version: 261223
+version: 261230
 description: "처음 보는 종목을 위한 initiation 스타일 회사 개요(Word, 국문): 무엇을 팔고 고객이 왜 돈을 내며 실적이 어떻게 움직이는지 쉽게 설명하고, 지역·제품·고객별 매출/이익 분해, 산업구조·밸류체인·moat·리스크, 셀사이드 bull/bear를 정리. 투자의견·목표가·IR 질문은 제외. 트리거: 회사 개요, 사업 소개, 뭐 하는 회사, 비즈니스 모델, primer, initiation, 세그먼트 분해, 산업분석."
 ---
 
 # Company Primer (초보자용 종목 심층 소개) 작성 스킬
 
-> **공통 규칙**: 작업 시작 전 `_shared/common-rules.md`(로컬 실행 시 스킬 폴더 기준 `../_shared/common-rules.md`)를 읽고 전 구간에 적용한다 — fail-fast, 자동진행/사전확인, ASCII 파일명, 드라이브 3점 검증, 신뢰도 표기, 수집기간 기본 2년. 그리고 **태스크 완료 후 스킬 피드백 루프(§12)**: 최종 산출물 전달 직후(태스크 단위 1회) 새로 확인된 소스·URL·우회법, 반복된 실패 패턴, 사용자가 수동으로 고친 부분을 점검한다. 개선점이 있으면 수정 지시 txt를 Drive `Skill/` 폴더에 남긴다(SKILL.md 수정은 업무 데스크톱 Claude Code만 SSOT repo claude-skills-2에서 한다). 없으면 "스킬 업데이트 없음" 한 줄로 종료한다. 추가로 읽을 공통 파일: 수집·다운로드·Drive 업로드 단계 전에 `_shared/collect-upload.md`.
+> **공통 규칙**: 작업 시작 전 `_shared/common-rules.md`(로컬 실행 시 스킬 폴더 기준 `../_shared/common-rules.md`)를 읽고 전 구간에 적용한다(서브에이전트에 맡길 때는 `_shared/` 파일의 절대경로를 함께 넘긴다 — 설치본은 `<플러그인>/skills/_shared/`, repo clone은 repo 루트 `_shared/`) — fail-fast, 자동진행/사전확인, ASCII 파일명, 드라이브 3점 검증, 신뢰도 표기, 수집기간 기본 2년. 그리고 **태스크 완료 후 스킬 피드백 루프(§12)**: 최종 산출물 전달 직후(태스크 단위 1회) 새로 확인된 소스·URL·우회법, 반복된 실패 패턴, 사용자가 수동으로 고친 부분을 점검한다. 개선점이 있으면 수정 지시 txt를 Drive `Skill/` 폴더에 남긴다(SKILL.md 수정은 업무 데스크톱 Claude Code만 SSOT repo claude-skills-2에서 한다). 없으면 "스킬 업데이트 없음" 한 줄로 종료한다. 추가로 읽을 공통 파일: 수집·다운로드·Drive 업로드 단계 전에 `_shared/collect-upload.md`.
 
 
 리서처(RootN)용. 한 종목을 처음 보는 투자자가 **사업의 본질 / 고객이 돈을 내는 이유 /
@@ -24,7 +24,7 @@ description: "처음 보는 종목을 위한 initiation 스타일 회사 개요(
 
 ## 0. 기본 설정 (묻지 말고 기본값으로 적용)
 - **산출물: Word(.docx) 1개.** 서술형 글 + 표 다수이므로 docx가 맞다. 엑셀은 쓰지 않는다.
-  작성 시 docx 스킬(`/mnt/skills/public/docx/SKILL.md`)을 읽고 그 컨벤션을 따른다(폰트 Malgun Gothic, 국문). 무인 예약 세션처럼 그 경로가 없으면 python-docx로 같은 컨벤션을 직접 적용한다.
+  작성 시 docx 스킬(`/mnt/skills/public/docx/SKILL.md`)을 읽고 그 컨벤션을 따른다(폰트 Malgun Gothic, 국문). 무인 예약 세션처럼 그 경로가 없으면 python-docx로 같은 컨벤션을 직접 적용한다. 표 열 너비는 지정하지 않는다(python-docx 지정이 렌더링에 반영되지 않았고 내용에는 영향 없음, 2026-12).
 - **저장 위치 2곳:** ① 로컬 사본 — 호출한 지시문(예약 작업·상위 스킬)에 출력 경로가 있으면 그 경로에 둔다. 없으면 `/mnt/user-data/outputs/`(ASCII 파일명) → `present_files`. 클라우드 예약 세션처럼 이 경로·도구가 없는 환경이 있어서다.
   ② 구글 드라이브 `Investment Research/[종목명 (티커)]/리서치/`에 업로드.
   → 드라이브에 올리면 미리보기·Google Doc 열기가 되고, 뒤따르는 `investment-note`·

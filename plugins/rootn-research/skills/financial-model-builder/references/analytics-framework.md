@@ -13,7 +13,7 @@
 - **Price effect** = (P_t - P_{t-1}) × Q_{t-1}   (단, 동일 통화·물량 기준)
 - **Mix effect** = segment 구성비 변화 효과 = Σ_i (w_t,i - w_{t-1,i}) × (P_{t-1,i} - P̄_{t-1}) × Q_total ... 실무적으론 잔차로 처리
 - **FX effect** = 환율 변동 효과 (해외 매출 × Δ환율)
-- 잔차(Residual) = 실제 ΔRev - (위 합). 0에 수렴해야 함. 큰 잔차는 데이터 부족 신호 → 메모에 표기.
+- 잔차(Residual) = 실제 ΔRev - (위 합). 0에 수렴해야 함. 큰 잔차는 데이터 부족 신호 → Dashboard·Assumptions에 표기.
 
 물량(Q)·단가(P)가 없으면(흔함): segment 매출만으로 **organic vs mix**만 분해한다.
 - Organic = Σ_i Rev_{t-1,i} × g_i (각 segment 자체 성장)
