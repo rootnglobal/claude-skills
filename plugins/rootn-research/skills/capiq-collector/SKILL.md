@@ -1,6 +1,6 @@
 ---
 name: capiq-collector
-version: 261222
+version: 261223
 description: "S&P Capital IQ에서 Claude in Chrome으로 종목 자료를 수집하는 스킬: 어닝콜 transcript 최근 2년→IR/transcripts/, 셀사이드 리포트→리서치/, 컨센서스 상세 Excel→리서치/consensus/, Key Developments·comps(요청 시). CapIQ 로그인 필요. 트리거: CapIQ, Capital IQ, 캡아이큐, transcript 받아줘, CapIQ 컨센서스/셀사이드. 파이프라인·jp-research-collector에서도 호출."
 ---
 
@@ -101,6 +101,8 @@ description: "S&P Capital IQ에서 Claude in Chrome으로 종목 자료를 수�
 
 - 세션 만료·2FA·CAPTCHA → **즉시 중단**, 사용자에게 재로그인 요청. 자동 재시도 금지.
 - 커버리지 없음(transcript 0건 등) → "없음(확인)"으로 기록하고 다음 항목으로.
+- 건너뛴 항목은 '미시도'로 끝내지 않고 사유(MI KEY 없음, 로그아웃)를 적는다. MI KEY가 없으면 §2-1대로 URL을 요청한다.
+- 발표자료 PDF만 있고 전문이 없는 이벤트는 transcript '없음(확인)'으로 적고 ログミー로 넘어간다.
 - 같은 클릭·같은 페이지 로드 3회 반복 금지. 소스당 시도 1~2회.
 - 실패분은 항목·소스·날짜·사유·링크로 **개별** 보고 (모호한 "n건 실패" 금지).
 - 수집 경로 우선순위와 화면 조작(컴퓨터 사용) 폴백은 공통 규칙 §1을 따른다. CapIQ 웹은 Claude in Chrome으로만 조작한다(화면 조작 도구는 브라우저 안을 클릭하지 못한다). 웹에서 반복 실패하는 항목(Detailed Estimates export 등)은 연결된 PC의 Excel용 CapIQ 플러그인이 화면 조작 후보이므로 실패 보고에 '화면 조작 가능(미테스트)'로 표시한다.

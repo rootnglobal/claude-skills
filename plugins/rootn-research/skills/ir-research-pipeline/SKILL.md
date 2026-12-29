@@ -1,6 +1,6 @@
 ---
 name: ir-research-pipeline
-version: 261223
+version: 261223b
 description: "종목 하나의 IR 리서치를 끝까지 돌리는 오케스트레이터: IR·Gmail 자료 수집 → 셀사이드·컨센(일본 소스·CapIQ·BBG 포함) → Drive 폴더 정리 → Investment Note + IR 질문지 → IR 메일 답장 초안. 한·미·일·중 지원. 트리거: IR 리서치 풀로, IR 파이프라인, 자료부터 노트·질문지까지, 종목 통합 리서치, 처음부터 끝까지."
 ---
 
@@ -115,6 +115,9 @@ IR 담당자가 메일로 보내온 자료(결산자료 첨부, 추가 데이터
 `company-review-collector`를 부른다. B2C·혼합 기업은 직원 + 고객 리뷰를 기본 실행하고, B2B 기업은
 고객 리뷰(ITreview·BOXIL·G2 등)와 직원 리뷰를 소스별 집계 지표 중심으로 가볍게 실행한다.
 결과는 primer의 리스크·moat, 노트 §8-2(고객·협력사), 질문지 텐션 포인트의 입력이다.
+
+### 1d-3. 꼬리 위험 — `_shared/tail-risk-check.md` 1절
+필수 6항목을 채우고 메모 파일을 `리서치/`에 둔다. 빈칸이 있으면 Phase 1을 끝낸 것으로 보지 않는다.
 
 ### 1e. CapIQ 수집 — `capiq-collector` (Chrome 가용 시)
 Claude in Chrome이 연결돼 있고 CapIQ 로그인 상태면 `capiq-collector`를 불러
