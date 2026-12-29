@@ -28,7 +28,7 @@
 
 - **증상**: WordPress 등 IR 라이브러리 정적 HTML에 PDF 링크 0건, eir-parts JS 위젯이 목록을 렌더한다.
 - **처리**: 전체 목록 JSON(JSONP `eolparts_announcement_N(...)`)을 curl로 받는다: `https://ssl4.eir-parts.net/V4Public/EIR/{code}/ja/announcement/announcement_{parts_id}.js` — `item[]`: format_date·title·link·news_type·doc_cat·file_size.
-- `parts_id`는 회사별로 다르다(2395는 2, 1은 404) → 1~5를 순서대로 시도. 클라우드 egress가 허용된 환경에서 curl 200.
+- `parts_id`는 회사별로 다르다(2395는 2, 1은 404) → 1~10을 순서대로 시도하고, 200이 여러 개면 건수가 가장 많은 것을 쓴다(2183은 1·7·8이 200, 8이 전체 목록). 응답 끝의 여분 콤마로 `json.loads`가 실패하면 `(` 다음부터 `JSONDecoder().raw_decode`로 읽는다. 클라우드 egress가 허용된 환경에서 curl 200.
 
 ### 3-1f. azcms(ir-service.net) 적시공시 위젯
 

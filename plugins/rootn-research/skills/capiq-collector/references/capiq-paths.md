@@ -219,3 +219,5 @@
   committeeMembership · professionals · products. → analystCoverage·corporateStructure는 route 확정, `<table>` 스크랩 유력.
 - **미검증(table 스크랩 가능성 높음, 요청 시 확인)**: Business Relationships/Supply Chain ·
   Transactions · Corporate Issuance. 실행 시 `<table>` 유무 확인 후 스크랩(없으면 스킵·기록).
+
+- **여러 섹션 한 번에 받기(2026-12-23 확인, 7개 섹션)** — `browser_batch`에서 섹션마다 이동 → 10초 대기 → 표 추출을 반복해 localStorage 임시 키에 모으고, 마지막에 파일 1개로 내려받는다. 끝나면 임시 키를 지운다.
