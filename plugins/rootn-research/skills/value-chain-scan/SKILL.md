@@ -1,6 +1,6 @@
 ---
 name: value-chain-scan
-version: 261125
+version: 261230
 description: "종목의 고객·경쟁사·공급사·end market을 현지어 원문(일·중·대·한·미·유럽)으로 조사해 IR·셀사이드에 없는 업사이드/다운사이드(tail risk 포함)를 근거등급과 함께 도출하고, 추적할 데이터 후보를 리드-래그 간이 검증과 함께 명세(구현은 안 함). 배치·refresh 모드. 트리거: 밸류체인 조사, 공급망 조사, 경쟁사·고객 조사, 전방시장 점검, 숨은 리스크, tail risk 점검, 추적할 데이터 찾아줘, value chain scan."
 ---
 

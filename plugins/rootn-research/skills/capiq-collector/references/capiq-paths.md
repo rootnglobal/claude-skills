@@ -45,6 +45,7 @@
   - 3064(대형주, 2026-12)도 행마다 6버전 라벨이 있지만 보이는 링크는 이 두 개였고 순서 규칙도 같았다 → 대형주라도 실제로 보이는 링크로 버전을 고른다. 8건 배치 클릭 중 1건 누락 → 단독 재클릭으로 확보.
 - **'Transcript & Audio' 열이 빈 종목**(2026-12 실측, 일본 대형 소매 1사): 행은 보이지만 버전 링크(S&P Global / SCRIPTS Asia PDF·WORD·MP3)가 전부 숨김(`offsetParent` null)이고, JS click 후 10초 대기해도 파일이 생기지 않았다 → 이 열이 비어 있으면 entitlement 밖 또는 미제공으로 보고 1회만 시도한 뒤 '미확보(버전 링크 숨김)'로 기록하고 다음 항목으로 간다. 이 경우 이벤트 제목 링크(`docviewer?mid=`)는 transcript가 아니라 Investor Presentation 슬라이드다.
 - WORD 링크는 href 없는 JS 이벤트라 파일이 PC Chrome 다운로드 폴더로만 간다 → 다운로드 검증에 그 폴더 접근이 필요하다. 폴더 미연결 클라우드 세션이면 목록만 산출하고 다운로드는 보류·실패 항목으로 보고(5857, SWCC 6건).
+- **transcript 문서번호(mid)**: Transcripts 표의 행 innerHTML에 `AddToDocs~<mid>;6~<mid>;6~<mid>;5` 형태가 있다. 앞의 둘(`;6`)이 일문·영문 transcript, 셋째(`;5`)가 발표자료다. 일문·영문 순서는 행마다 달라 받은 뒤 본문 언어로 판별한다. 이 mid로 docviewer 텍스트를 받는다(SKILL.md §2-2의 5, 2026-12-23).
 - 스페셜 콜 파일명 예: `<Company>_Shareholder or Analyst Call_<YYYY-MM-DD>_English.docx`.
 - 다운로드 파일명(CIQ 자동): `<Company>_<EventType>_<YYYY-MM-DD>_<Language>.docx`
   (ENG-TRANSL·ENG → `_English.docx`, JPN → `_Japanese.docx`).
@@ -193,12 +194,12 @@
   지표 컬럼 순서: [0]shares [1]%O/S [2]MktValue($M) [3]Chg(shares) [4]Chg% [5]FilingDate ... [14]Country [15]Style [17]HolderType.
   → 컨테이너서 xlsx. A사 실측: 창업자·액티비스트·글로벌 운용사·VC/PE·패시브 보유자가 지분율과 함께 정상 수집됨.
   - %O/S는 자사주를 뺀 발행주식 기준이라 대량보유보고서 비율보다 높게 나온다(자사주 비중이 큰 실측 A사에서 차이 확인, 2026-12) → 표기할 때 기준(CapIQ %O/S, 자사주 제외)을 적는다.
-- **Estimate Highlights 수집법(✓검증, §4)**: innerText('Target Price' 이후 슬라이스) 스크랩 → TP 블록(Japanese GAAP 종목은 EPS FY+1~+3도). forward 실적 1차는 아래 consensusEstimates.
+- **Estimate Highlights 수집법(✓검증, §4)**: innerText('Target Price' 이후 슬라이스) 스크랩 → TP 블록(Japanese GAAP 종목은 EPS FY+1~+3도). 웹 화면의 목표주가는 오래된 값일 수 있어 Bloomberg ANR이 있으면 날짜를 대조한다(2026-12-23). forward 실적 1차는 아래 consensusEstimates.
 - **consensusEstimates 수집법(✓6941·4901, forward 1차 §4)**: `table tr`에 행 라벨이 없다 → innerText의 라벨 순서(Per Share: EPS/DPS/BVPS/CFPS/Shares,
   Company: Revenue~ROA 18개)와 행 index로 조인. 2026-12 2782는 tables[6] = 라벨(19행), tables[9] = 값(FY+0~+2·분기 포함)을 행 index로 조인해 정상 — 표 index는 바뀔 수 있어 라벨 행 수로 확인한다. 통화는 §4 통화 전환 후 수집.
   - 기간은 사용자 저장값으로 열린다: 3064(2026-12)는 2027~2029로 열려 FY2026 연간 컨센 행이 빠졌다 → 수집 전에 기간 select를 먼저 바꾸거나, FY0는 estimateHighlights의 EPS-by-year 표(연도별 A/E)로 보완한다.
 - **표 데이터 회수 = Blob 다운로드(표준, 2026-12 4901)**: `javascript_tool` 반환이 약 1,500자에서 잘리므로 페이지 안에서 TSV/TXT를 만들어 `new Blob` + `a.download`로 PC 다운로드 폴더에 저장 → `device_bash`로 확인·ASCII 개명 → `~/mnt/Drive/_<ticker>_intake_<yymmdd>/`로 `cp` → 약 30초 후 `search_files` → `copy_file`(title 지정)(§5). 클라우드 세션은 다운로드 폴더 + `Desktop\Drive` 두 폴더를 연결하면 이 경로가 완결된다.
-- **섹션 일괄 덤프(표준, 2026-12 3064·6145)**: `browser_batch` 1회로 detailedEstimates·consensusEstimates·estimateHighlights·analystCoverage·PublicOwnershipDetailed·corporateStructure·keyDevelopments·guidance를 순회한다. 페이지마다 navigate → 10초 대기 → JS로 innerText('MI KEY' 이후) + 3행 이상 `<table>` 전부를 TSV로 묶어 Blob 1개(`<code>_capiq_<section>_raw_<yymmdd>.txt`)로 다운로드 폴더에 저장. 섹션별 조인은 페이지 안에서 하지 않고 원자료를 보존해 컨테이너에서 파싱한다(표 index 조인). 6145 8종 1~11KB, 3064 4종 전량 성공.
+- **섹션 일괄 덤프(표준, 2026-12 3064·6145)**: `browser_batch` 1회로 detailedEstimates·consensusEstimates·estimateHighlights·analystCoverage·PublicOwnershipDetailed·corporateStructure·keyDevelopments·guidance를 순회한다. 페이지마다 navigate → 10초 대기 → JS로 innerText('MI KEY' 이후) + 3행 이상 `<table>` 전부를 TSV로 묶어 Blob 1개(`<code>_capiq_<section>_raw_<yymmdd>.txt`)로 다운로드 폴더에 저장. 섹션별 Blob 대신 localStorage 임시 키에 모아 마지막에 파일 1개로 내려받아도 된다(7개 섹션, 2026-12-23) — 끝나면 임시 키를 지운다. 섹션별 조인은 페이지 안에서 하지 않고 원자료를 보존해 컨테이너에서 파싱한다(표 index 조인). 6145 8종 1~11KB, 3064 4종 전량 성공.
 - **Key Developments**: 4901(대형주, 2026-12)·3064(2026-12)는 기본 조건에서 'There are no Key Developments' — 기간 필터 조정이 필요한지 미확인.
 - **corporateStructure**: 3064(2026-12)는 표 헤더만 있고 데이터 없음. 일본 종목은 이 섹션과 Key Developments가 비는 경우가 많다 → 일괄 덤프로 존재만 확인하고 비면 '없음(확인)'으로 기록한다.
 - **analystCoverage(ID)**: 증권사별 Recommendation/TP 열이 'Not Entitled*'로 표시되면 그 증권사 원문은 권한 밖 →
@@ -219,5 +220,5 @@
   committeeMembership · professionals · products. → analystCoverage·corporateStructure는 route 확정, `<table>` 스크랩 유력.
 - **미검증(table 스크랩 가능성 높음, 요청 시 확인)**: Business Relationships/Supply Chain ·
   Transactions · Corporate Issuance. 실행 시 `<table>` 유무 확인 후 스크랩(없으면 스킵·기록).
-
-- **여러 섹션 한 번에 받기(2026-12-23 확인, 7개 섹션)** — `browser_batch`에서 섹션마다 이동 → 10초 대기 → 표 추출을 반복해 localStorage 임시 키에 모으고, 마지막에 파일 1개로 내려받는다. 끝나면 임시 키를 지운다.
+- **Customers / Suppliers(2026-12-23)**: Customers = `.../company/customers?id=<MIKEY>`. 첫 로딩이 1분 가까이 걸릴 수 있고 표는 iframe `contentDocument` 안에 있다. 오래된 관계가 많아 시작 연도를 함께 적는다. Suppliers(`.../company/suppliers?id=`)는 2회 모두 빈 화면.
+- **새 탭 빈 화면**: 새 탭에서 `#company/...` 주소로 바로 열면 빈 화면일 수 있다 → `location.reload()` 뒤 30~40초 기다리면 table이 뜬다(2026-12-23).
